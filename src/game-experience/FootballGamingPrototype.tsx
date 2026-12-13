@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useTournament } from '../context/TournamentContext';
+import { useCloudSync } from '../context/CloudSyncContext';
 import { FootballJerseyCrest } from '../components/FootballJerseyCrest';
 import { IVRY_GAME_ASSETS } from '../data/footballGamingDna';
 import { computeObservedPlayerStats } from '../utils/creativeResetLogic';
@@ -42,6 +43,7 @@ export function FootballGamingPrototype({
   onOpenLegacyDossier?: () => void;
 }) {
   const { state, activePlayer, getPlayerClub, updateActivePlayerProfile } = useTournament();
+  const { openDrawer: openCloudDrawer, user: cloudUser } = useCloudSync();
 
   const [stage, setStage] = useState<PrototypeStage>('entry');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => gameAudio.isEnabled());
@@ -1477,6 +1479,20 @@ export function FootballGamingPrototype({
                 motion_photos_paused
               </span>
               <span>{reducedMotion ? 'Mouvement réduit' : 'Motion 60fps'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                gameAudio.playHoverTick();
+                openCloudDrawer('sheets');
+              }}
+              className="px-3 py-1.5 clip-kickoff-sm bg-[#161C30] hover:bg-[#1E2742] border border-[#34A853]/55 hover:border-[#34A853] font-mono text-[11px] font-bold text-[#F4F2EC] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[15px] text-[#34A853]" aria-hidden="true">
+                table_view
+              </span>
+              <span>{cloudUser ? 'Cloud & Sheets ✓' : 'Cloud & Sheets'}</span>
             </button>
 
             <button

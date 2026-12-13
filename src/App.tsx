@@ -5,6 +5,9 @@
 
 import React, { useState } from 'react';
 import { TournamentProvider, useTournament } from './context/TournamentContext';
+import { CloudSyncProvider } from './context/CloudSyncContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { CloudSheetsDrawer } from './components/CloudSheetsDrawer';
 import { AppShell } from './components/AppShell';
 import { CreativeResetStudio } from './components/creative-reset/CreativeResetStudio';
 import { FootballGamingPrototype } from './game-experience/FootballGamingPrototype';
@@ -112,8 +115,13 @@ function AppRoot() {
 
 export default function App() {
   return (
-    <TournamentProvider>
-      <AppRoot />
-    </TournamentProvider>
+    <ErrorBoundary>
+      <TournamentProvider>
+        <CloudSyncProvider>
+          <AppRoot />
+          <CloudSheetsDrawer />
+        </CloudSyncProvider>
+      </TournamentProvider>
+    </ErrorBoundary>
   );
 }

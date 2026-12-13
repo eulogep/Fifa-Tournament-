@@ -1,0 +1,378 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile and linked Google Sheets configuration isolated to the account owner or verified admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "linkedSpreadsheetId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "linkedSheetTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "linkedSpreadsheetId",
+        "linkedSheetTitle",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlayerRegistration": {
+      "title": "PlayerRegistration",
+      "description": "Cloud-persisted Ivry-94 player identity card, pass code, and selected European club owned by the signed-in student.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pseudo": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 18
+        },
+        "room": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 6,
+          "pattern": "^[A-Za-z0-9-]+$"
+        },
+        "building": {
+          "type": "string",
+          "enum": ["Bâtiment A", "Bâtiment B", "Bâtiment C"],
+          "maxLength": 24
+        },
+        "position": {
+          "type": "string",
+          "enum": ["ATT", "MIL", "DEF"],
+          "maxLength": 8
+        },
+        "styleBadge": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "clubId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "passCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "poule": {
+          "type": "string",
+          "enum": ["A", "B"],
+          "maxLength": 4
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "checked_in", "archived"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "pseudo",
+        "room",
+        "building",
+        "position",
+        "styleBadge",
+        "clubId",
+        "passCode",
+        "poule",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TournamentSnapshot": {
+      "title": "TournamentSnapshot",
+      "description": "Cloud-saved Residence Cup snapshot containing phase, standings summary, match summaries, and champion state.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["Inscriptions", "Tirage", "Poules", "Demi-finales", "Finale", "Terminé"],
+          "maxLength": 24
+        },
+        "pouleAWinner": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "pouleBWinner": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "grandChampion": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "playersCount": {
+          "type": "integer"
+        },
+        "matchesCount": {
+          "type": "integer"
+        },
+        "pointsWallet": {
+          "type": "integer"
+        },
+        "vaultOpen": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "finalized"],
+          "maxLength": 16
+        },
+        "standingsSummary": {
+          "type": "array"
+        },
+        "matchesSummary": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "phase",
+        "pouleAWinner",
+        "pouleBWinner",
+        "grandChampion",
+        "playersCount",
+        "matchesCount",
+        "pointsWallet",
+        "vaultOpen",
+        "status",
+        "standingsSummary",
+        "matchesSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SheetExportLog": {
+      "title": "SheetExportLog",
+      "description": "Audit log of Google Sheets exports or imports attached to a parent TournamentSnapshot.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "snapshotId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "spreadsheetId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "spreadsheetUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300
+        },
+        "sheetTabName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rowCount": {
+          "type": "integer"
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["export", "import"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "snapshotId",
+        "spreadsheetId",
+        "spreadsheetUrl",
+        "sheetTabName",
+        "rowCount",
+        "direction",
+        "createdAt"
+      ]
+    },
+    "SurveyFeedback": {
+      "title": "SurveyFeedback",
+      "description": "Cloud-saved end-of-tournament student survey response and improvement proposal.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "author": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Joueur", "Organisateur", "Arbitre", "Vendeur BDE", "Spectateur"],
+          "maxLength": 24
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "preferredFormat": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "preferredSlot": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "proposalTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "adopted"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "author",
+        "role",
+        "rating",
+        "preferredFormat",
+        "preferredSlot",
+        "comment",
+        "proposalTitle",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Server-provisioned RBAC admin marker document; never writable from client SDKs.",
+      "type": "object",
+      "properties": {
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated private account profile and linked Google Sheets settings."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/PlayerRegistration" },
+      "description": "Student tournament identity registrations owned by authenticated users."
+    },
+    "/tournamentSnapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/TournamentSnapshot" },
+      "description": "Cloud-saved Residence Cup snapshots owned by authenticated organizers or players."
+    },
+    "/tournamentSnapshots/{snapshotId}/sheetExports/{exportId}": {
+      "schema": { "$ref": "#/entities/SheetExportLog" },
+      "description": "Subcollection tracking Google Sheets export and import operations under a parent TournamentSnapshot."
+    },
+    "/surveyFeedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/SurveyFeedback" },
+      "description": "End-of-tournament student survey feedback and Edition #2 proposals."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Immutable RBAC admin lookup collection (read-only for self/admin, writes always denied)."
+    }
+  }
+}

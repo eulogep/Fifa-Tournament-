@@ -1,0 +1,431 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'wjun78587@gmail.com'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 3. Entity Validation Blueprints (synchronized verbatim with firebase-blueprint.json)
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'linkedSpreadsheetId',
+          'linkedSheetTitle',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'linkedSpreadsheetId',
+          'linkedSheetTitle',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.linkedSpreadsheetId is string && data.linkedSpreadsheetId.size() <= 128 && data.linkedSpreadsheetId.matches('^[a-zA-Z0-9_\\-]*$') &&
+        data.linkedSheetTitle is string && data.linkedSheetTitle.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPlayerRegistration(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'pseudo',
+          'room',
+          'building',
+          'position',
+          'styleBadge',
+          'clubId',
+          'passCode',
+          'poule',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'pseudo',
+          'room',
+          'building',
+          'position',
+          'styleBadge',
+          'clubId',
+          'passCode',
+          'poule',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        (data.ownerId == request.auth.uid || isAdmin()) &&
+        data.pseudo is string && data.pseudo.size() >= 2 && data.pseudo.size() <= 18 &&
+        data.room is string && data.room.size() >= 2 && data.room.size() <= 6 && data.room.matches('^[A-Za-z0-9-]+$') &&
+        data.building is string && data.building.size() <= 24 && data.building in ['Bâtiment A', 'Bâtiment B', 'Bâtiment C'] &&
+        data.position is string && data.position.size() <= 8 && data.position in ['ATT', 'MIL', 'DEF'] &&
+        data.styleBadge is string && data.styleBadge.size() >= 2 && data.styleBadge.size() <= 40 &&
+        data.clubId is string && data.clubId.size() >= 2 && data.clubId.size() <= 32 && data.clubId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.passCode is string && data.passCode.size() >= 6 && data.passCode.size() <= 32 && data.passCode.matches('^[A-Z0-9-]+$') &&
+        data.poule is string && data.poule.size() <= 4 && data.poule in ['A', 'B'] &&
+        data.status is string && data.status.size() <= 16 && data.status in ['active', 'checked_in', 'archived'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTournamentSnapshot(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'title',
+          'phase',
+          'pouleAWinner',
+          'pouleBWinner',
+          'grandChampion',
+          'playersCount',
+          'matchesCount',
+          'pointsWallet',
+          'vaultOpen',
+          'status',
+          'standingsSummary',
+          'matchesSummary',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'title',
+          'phase',
+          'pouleAWinner',
+          'pouleBWinner',
+          'grandChampion',
+          'playersCount',
+          'matchesCount',
+          'pointsWallet',
+          'vaultOpen',
+          'status',
+          'standingsSummary',
+          'matchesSummary',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        (data.ownerId == request.auth.uid || isAdmin()) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+        data.phase is string && data.phase.size() <= 24 && data.phase in ['Inscriptions', 'Tirage', 'Poules', 'Demi-finales', 'Finale', 'Terminé'] &&
+        data.pouleAWinner is string && data.pouleAWinner.size() <= 60 &&
+        data.pouleBWinner is string && data.pouleBWinner.size() <= 60 &&
+        data.grandChampion is string && data.grandChampion.size() <= 60 &&
+        data.playersCount is int && data.playersCount >= 1 && data.playersCount <= 32 &&
+        data.matchesCount is int && data.matchesCount >= 0 && data.matchesCount <= 64 &&
+        data.pointsWallet is int && data.pointsWallet >= 0 && data.pointsWallet <= 100000 &&
+        data.vaultOpen is bool &&
+        data.status is string && data.status.size() <= 16 && data.status in ['active', 'finalized'] &&
+        data.standingsSummary is list && data.standingsSummary.size() <= 16 &&
+        (data.standingsSummary.size() == 0 || (data.standingsSummary[0] is string && data.standingsSummary[0].size() <= 140)) &&
+        data.matchesSummary is list && data.matchesSummary.size() <= 32 &&
+        (data.matchesSummary.size() == 0 || (data.matchesSummary[0] is string && data.matchesSummary[0].size() <= 140)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSheetExportLog(data, snapshotId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'snapshotId',
+          'spreadsheetId',
+          'spreadsheetUrl',
+          'sheetTabName',
+          'rowCount',
+          'direction',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'snapshotId',
+          'spreadsheetId',
+          'spreadsheetUrl',
+          'sheetTabName',
+          'rowCount',
+          'direction',
+          'createdAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.snapshotId == snapshotId &&
+        data.spreadsheetId is string && data.spreadsheetId.size() >= 5 && data.spreadsheetId.size() <= 128 && data.spreadsheetId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.spreadsheetUrl is string && data.spreadsheetUrl.size() >= 10 && data.spreadsheetUrl.size() <= 300 &&
+        data.sheetTabName is string && data.sheetTabName.size() >= 1 && data.sheetTabName.size() <= 80 &&
+        data.rowCount is int && data.rowCount >= 0 && data.rowCount <= 5000 &&
+        data.direction is string && data.direction.size() <= 16 && data.direction in ['export', 'import'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSurveyFeedback(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'author',
+          'role',
+          'rating',
+          'preferredFormat',
+          'preferredSlot',
+          'comment',
+          'proposalTitle',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'author',
+          'role',
+          'rating',
+          'preferredFormat',
+          'preferredSlot',
+          'comment',
+          'proposalTitle',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        (data.ownerId == request.auth.uid || isAdmin()) &&
+        data.author is string && data.author.size() >= 2 && data.author.size() <= 40 &&
+        data.role is string && data.role.size() <= 24 && data.role in ['Joueur', 'Organisateur', 'Arbitre', 'Vendeur BDE', 'Spectateur'] &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        data.preferredFormat is string && data.preferredFormat.size() >= 2 && data.preferredFormat.size() <= 60 &&
+        data.preferredSlot is string && data.preferredSlot.size() >= 2 && data.preferredSlot.size() <= 60 &&
+        data.comment is string && data.comment.size() <= 500 &&
+        data.proposalTitle is string && data.proposalTitle.size() <= 140 &&
+        data.status is string && data.status.size() <= 16 && data.status in ['open', 'adopted'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 4. Collection: /users/{userId} (PII strictly isolated)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidUserProfile(incoming()) &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'linkedSpreadsheetId',
+              'linkedSheetTitle',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // 5. Collection: /registrations/{registrationId}
+    match /registrations/{registrationId} {
+      allow get: if isValidId(registrationId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(registrationId) &&
+        isValidPlayerRegistration(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'active' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(registrationId) &&
+        isValidPlayerRegistration(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status != 'archived' &&
+            incoming().status != 'archived' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'pseudo',
+              'room',
+              'building',
+              'position',
+              'styleBadge',
+              'clubId',
+              'passCode',
+              'status',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(registrationId) && isVerifiedUser() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 6. Collection: /tournamentSnapshots/{snapshotId}
+    match /tournamentSnapshots/{snapshotId} {
+      allow get: if isValidId(snapshotId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(snapshotId) &&
+        isValidTournamentSnapshot(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'active' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(snapshotId) &&
+        isValidTournamentSnapshot(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status != 'finalized' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title',
+              'phase',
+              'pouleAWinner',
+              'pouleBWinner',
+              'grandChampion',
+              'playersCount',
+              'matchesCount',
+              'pointsWallet',
+              'vaultOpen',
+              'status',
+              'standingsSummary',
+              'matchesSummary',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(snapshotId) && isVerifiedUser() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      // Master Gate Subcollection: /tournamentSnapshots/{snapshotId}/sheetExports/{exportId}
+      match /sheetExports/{exportId} {
+        function isParentOwner() {
+          return exists(/databases/$(database)/documents/tournamentSnapshots/$(snapshotId)) &&
+            get(/databases/$(database)/documents/tournamentSnapshots/$(snapshotId)).data.ownerId == request.auth.uid;
+        }
+
+        allow get: if isValidId(snapshotId) && isValidId(exportId) && isSignedIn() && (isParentOwner() || isAdmin());
+        allow list: if isValidId(snapshotId) && isSignedIn() && ((isParentOwner() && existing().ownerId == request.auth.uid) || isAdmin());
+
+        allow create: if isVerifiedUser() &&
+          isValidId(snapshotId) &&
+          isValidId(exportId) &&
+          isValidSheetExportLog(incoming(), snapshotId) &&
+          incoming().createdAt == request.time &&
+          isParentOwner();
+
+        allow update: if false;
+        allow delete: if isValidId(snapshotId) && isValidId(exportId) && isVerifiedUser() && (isParentOwner() || isAdmin());
+      }
+    }
+
+    // 7. Collection: /surveyFeedback/{feedbackId}
+    match /surveyFeedback/{feedbackId} {
+      allow get: if isValidId(feedbackId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(feedbackId) &&
+        isValidSurveyFeedback(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(feedbackId) &&
+        isValidSurveyFeedback(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status != 'adopted' &&
+            incoming().status == 'open' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'author',
+              'role',
+              'rating',
+              'preferredFormat',
+              'preferredSlot',
+              'comment',
+              'proposalTitle',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(feedbackId) && isVerifiedUser() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 8. Collection: /admins/{userId} (Strict RBAC table — never client-writable)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

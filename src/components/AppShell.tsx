@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTournament } from '../context/TournamentContext';
+import { useCloudSync } from '../context/CloudSyncContext';
 import type { ScreenId } from '../types/tournament';
 
 interface NavItem {
@@ -114,6 +115,7 @@ export function AppShell({
   onOpenDossier?: () => void;
 }) {
   const { activeScreen, setActiveScreen, toastMessage, activePlayer, state } = useTournament();
+  const { openDrawer: openCloudDrawer, user: cloudUser } = useCloudSync();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const isTvMode = activeScreen === 'tv';
@@ -257,6 +259,16 @@ export function AppShell({
 
         {(onOpenPrototype || onOpenDossier) && (
           <div className="p-3 border-t border-[#252E3D] flex flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={() => openCloudDrawer('sheets')}
+              className="w-full px-3 py-2 rounded-md text-left text-xs font-mono font-bold text-[#F4F2EC] bg-[#161C30] border border-[#34A853]/50 hover:border-[#34A853] transition-colors flex items-center justify-between"
+            >
+              <span>{cloudUser ? 'Cloud & Sheets (Connecté)' : 'Firebase & Google Sheets'}</span>
+              <span className="material-symbols-outlined text-[16px] text-[#34A853]" aria-hidden="true">
+                table_view
+              </span>
+            </button>
             {onOpenPrototype && (
               <button
                 type="button"
@@ -485,6 +497,16 @@ export function AppShell({
               </div>
             ))}
 
+            <button
+              type="button"
+              onClick={() => {
+                setDrawerOpen(false);
+                openCloudDrawer('sheets');
+              }}
+              className="w-full py-2.5 rounded-md border border-[#34A853]/60 text-xs font-mono font-bold text-[#F4F2EC] bg-[#161C30]"
+            >
+              Firebase Cloud &amp; Google Sheets
+            </button>
             {onOpenPrototype && (
               <button
                 type="button"
