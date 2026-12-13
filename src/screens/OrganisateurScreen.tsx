@@ -2,9 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { useTournament } from '../context/TournamentContext';
 import { FootballJerseyCrest } from '../components/FootballJerseyCrest';
 import { buildWhatsAppTournamentRecap } from '../utils/tournamentOpsLogic';
+import { detectOrganizerAlerts } from '../utils/smartOrganizerLogic';
+import { SmartOrganizerPanels } from '../components/SmartOrganizerPanels';
 import type { TournamentMatch } from '../types/tournament';
 
 type MatchFilter = 'all' | 'poules' | 'finale' | 'pending';
+type OrganizerSectionTab = 'scores' | 'schedule' | 'referee' | 'closing';
 
 const QUICK_ANNOTATIONS = [
   'Prolongations',
@@ -42,13 +45,23 @@ export function OrganisateurScreen() {
     toggleChecklistItem,
     revealClue,
     toggleVaultOpen,
+    triggerPlayerWalkout,
+    applySmartSchedule,
+    shiftScheduleDelay,
     setActiveScreen,
     showToast,
   } = useTournament();
 
+  const [orgTab, setOrgTab] = useState<OrganizerSectionTab>('scores');
   const [matchFilter, setMatchFilter] = useState<MatchFilter>('all');
   const [champDraft, setChampDraft] = useState(state.grandChampion);
   const [tvDraft, setTvDraft] = useState('');
+
+  const alerts = useMemo(() => detectOrganizerAlerts(state), [state]);
+  const nextUpcomingMatch = useMemo(
+    () => state.matches.find((m) => m.status === 'À venir') ?? state.matches[0],
+    [state.matches],
+  );
 
   const presentCount = state.players.filter((p) => p.present).length;
   const validatedCount = state.matches.filter((m) => m.validated).length;
@@ -145,12 +158,143 @@ export function OrganisateurScreen() {
           </div>
         </div>
         <h1 className="font-athletic uppercase text-3xl md:text-4xl font-extrabold text-[#F4F6F9] leading-none">
-          Pilotage complet du tournoi
+          Smart Organizer · VOLÉE 94 #{state.editionNumber ?? 1}
         </h1>
         <p className="font-body text-xs text-[#9AA6B8] max-w-2xl">
-          Gère et annote tous les scores, calcule ou publie les noms des gagnants, appelle les matchs sur la TV et pilote la soirée sans stress.
+          Pilote toute la soirée en quelques gestes : alertes automatiques, planning consoles, arbitrage, scores, walkout TV, bilan et duplication d&apos;édition.
         </p>
       </section>
+
+      {/* Proactive Organizer Alerts (Idle Console, Long Wait, Absent Scheduled, Open Incidents) */}
+      {alerts.length > 0 && (
+        <section
+          aria-label="Alertes proactives Smart Organizer"
+          className="rounded-xl border border-[#E8B931]/50 bg-[#E8B931]/10 p-4 flex flex-col gap-2.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#E8B931]">
+              ⚡ ALERTES AUTOMATIQUES ({alerts.length})
+            </span>
+            <span className="font-mono text-[10px] text-[#C8D1DF]">
+              Détection en direct des retards &amp; postes inutilisés
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {alerts.map((al) => (
+              <div
+                key={al.id}
+                className="bg-[#0A0D12]/90 border border-[#252E3D] rounded-lg p-3 flex items-start justify-between gap-3"
+              >
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <p className="font-mono text-xs font-bold text-[#F4F6F9]">{al.title}</p>
+                  <p className="font-body text-[11px] text-[#9AA6B8]">{al.detail}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (al.category === 'console_idle') {
+                      applySmartSchedule();
+                    } else if (al.category === 'incident_open') {
+                      setOrgTab('referee');
+                    } else {
+                      setOrgTab('schedule');
+                    }
+                  }}
+                  className="shrink-0 px-2.5 py-1.5 rounded bg-[#E8B931] text-[#0A0D12] font-mono text-[10px] font-bold hover:bg-[#F5CA4C]"
+                >
+                  Agir
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Quick Actions Strip */}
+      <section
+        aria-label="Quick Actions — Piloter la soirée"
+        className="bg-[#121720] border border-[#252E3D] rounded-xl p-3.5 flex flex-wrap items-center gap-2"
+      >
+        <span className="font-mono text-[10px] font-bold uppercase text-[#9AA6B8] mr-1">
+          QUICK ACTIONS :
+        </span>
+        {nextUpcomingMatch && (
+          <button
+            type="button"
+            onClick={() => {
+              triggerPlayerWalkout(nextUpcomingMatch.id);
+              setActiveScreen('tv');
+            }}
+            className="px-3 py-1.5 rounded bg-[#E8B931] text-[#0A0D12] font-mono text-[11px] font-bold hover:bg-[#F5CA4C]"
+          >
+            Lancer Walkout TV
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={applySmartSchedule}
+          className="px-3 py-1.5 rounded bg-[#1E9E5A] text-[#0A0D12] font-mono text-[11px] font-bold hover:bg-[#3EE089]"
+        >
+          Smart Scheduler
+        </button>
+        <button
+          type="button"
+          onClick={() => shiftScheduleDelay(10)}
+          className="px-3 py-1.5 rounded bg-[#0A0D12] border border-[#252E3D] hover:border-[#E8B931] text-[#F4F6F9] font-mono text-[11px] font-bold"
+        >
+          Décaler +10 min
+        </button>
+        <button
+          type="button"
+          onClick={validateAllFinishedMatches}
+          className="px-3 py-1.5 rounded bg-[#0A0D12] border border-[#252E3D] hover:border-[#3EE089] text-[#F4F6F9] font-mono text-[11px] font-bold"
+        >
+          Valider terminés
+        </button>
+        <button
+          type="button"
+          onClick={handleCopyFullRecap}
+          className="px-3 py-1.5 rounded bg-[#0A0D12] border border-[#252E3D] hover:border-[#E8B931] text-[#F4F6F9] font-mono text-[11px] font-bold"
+        >
+          Copier WhatsApp
+        </button>
+      </section>
+
+      {/* Smart Organizer Module Switcher */}
+      <div role="tablist" aria-label="Modules Smart Organizer" className="flex flex-wrap gap-2">
+        {(
+          [
+            { id: 'scores', label: 'Scores, Gagnants & TV' },
+            { id: 'schedule', label: 'Planning, Consoles & No-Show' },
+            { id: 'referee', label: 'Smart Referee & Incidents' },
+            { id: 'closing', label: 'WhatsApp, Replay, Bilan & Édition' },
+          ] as const
+        ).map((t) => {
+          const active = orgTab === t.id;
+          return (
+            <button
+              key={t.id}
+              role="tab"
+              type="button"
+              aria-selected={active}
+              onClick={() => setOrgTab(t.id)}
+              className={`px-3.5 py-2 rounded-lg font-mono text-xs font-bold border transition-colors ${
+                active
+                  ? 'bg-[#E8B931] text-[#0A0D12] border-[#E8B931]'
+                  : 'bg-[#121720] text-[#C8D1DF] border-[#252E3D] hover:border-[#E8B931]'
+              }`}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Active Smart Organizer Module View */}
+      {orgTab !== 'scores' && <SmartOrganizerPanels tab={orgTab} />}
+
+      {orgTab === 'scores' && (
+        <>
 
       {/* Top Operational KPIs + Phase Selector */}
       <section aria-label="Indicateurs organisateur" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -740,6 +884,8 @@ export function OrganisateurScreen() {
           </button>
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 }

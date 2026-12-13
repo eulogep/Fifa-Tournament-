@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTournament } from '../context/TournamentContext';
 import { FootballJerseyCrest } from '../components/FootballJerseyCrest';
-import { computeObservedPlayerStats } from '../utils/creativeResetLogic';
+import { computePlayerEvolution, evaluateEveningMissions } from '../utils/smartOrganizerLogic';
 
 export function CarteFcScreen() {
   const { state, getPlayerClub, showToast } = useTournament();
@@ -11,47 +11,59 @@ export function CarteFcScreen() {
 
   const player = state.players.find((p) => p.id === selectedPlayerId) ?? state.players[0];
   const club = getPlayerClub(player.id);
-  const observed = useMemo(
-    () => computeObservedPlayerStats(player.id, state.matches),
-    [player.id, state.matches],
+  const evaluatedMissions = useMemo(
+    () => evaluateEveningMissions(state.missions ?? [], player.id, state),
+    [state, player.id],
   );
+  const doneMissions = evaluatedMissions.filter((m) => m.completed).length;
+
+  const evolution = useMemo(
+    () => computePlayerEvolution(player.id, state.matches, doneMissions),
+    [player.id, state.matches, doneMissions],
+  );
+  const observed = evolution.stats;
+
+  const borderAccent =
+    evolution.level >= 4 ? '#E8B931' : evolution.level === 3 ? '#3EE089' : '#60A5FA';
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label="Identité joueur TUNNEL 90'" className="flex flex-col gap-1">
+      <section aria-label="Identité joueur & Player Evolution" className="flex flex-col gap-1">
         <p className="font-mono text-xs text-[#E8B931]">
-          PLAYER IDENTITY · TUNNEL 90&apos; · AUCUNE PHOTO OBLIGATOIRE
+          02 · PLAYER EVOLUTION · VOLÉE 94 ÉDITION #{state.editionNumber ?? 1} · ZÉRO PHOTO OBLIGATOIRE
         </p>
         <h1 className="font-athletic uppercase text-4xl font-extrabold tracking-tight text-[#F4F6F9]">
-          Carte Joueur Résidence Cup
+          Carte Joueur Évolutive
         </h1>
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Original TUNNEL 90' Collector Card */}
+        {/* Evolving Collector Card */}
         <div className="lg:col-span-5 flex justify-center">
           <article
-            aria-label={`Carte joueur de ${player.pseudo}`}
-            className="w-full max-w-[330px] clip-angle-60 border-2 p-6 shadow-2xl jersey-knit-pattern"
+            aria-label={`Carte joueur évolutive de ${player.pseudo}`}
+            className="w-full max-w-[340px] clip-angle-60 border-2 p-6 shadow-2xl jersey-knit-pattern"
             style={{
               background:
                 cardVariant === 'souvenir'
                   ? 'linear-gradient(155deg, #2D220E 0%, #0D1118 55%, #1E170A 100%)'
                   : 'linear-gradient(155deg, #171F2E 0%, #0A0D12 60%, #241D0E 100%)',
-              borderColor: '#E8B931',
+              borderColor: cardVariant === 'souvenir' ? '#E8B931' : borderAccent,
               color: '#F4F6F9',
             }}
           >
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-[10px] font-mono uppercase tracking-widest text-[#E8B931]">
-                  {cardVariant === 'souvenir' ? 'Carte Souvenir · Édition #1' : observed.evolutionTier}
+                  {cardVariant === 'souvenir'
+                    ? `Souvenir · VOLÉE 94 #${state.editionNumber ?? 1}`
+                    : `NIV. ${evolution.level} · ${evolution.cardFrame}`}
                 </p>
                 <p className="text-4xl font-extrabold font-athletic leading-none mt-1 tabular-nums">
                   {observed.hasPlayed ? `${observed.points} PTS` : 'PRÊT'}
                 </p>
                 <p className="text-xs font-mono text-[#9AA6B8] mt-1">
-                  {player.pos} · {club?.countryCode ?? 'RES'}
+                  {player.pos} · {club?.countryCode ?? 'RES'} · {evolution.xp} XP
                 </p>
               </div>
               <div className="text-right">
@@ -79,7 +91,7 @@ export function CarteFcScreen() {
                 </div>
               )}
               <p className="text-[11px] font-mono text-[#9AA6B8] mt-2.5 text-center">
-                Portrait facultatif · Zéro photo exigée
+                {evolution.title}
               </p>
             </div>
 
@@ -127,11 +139,59 @@ export function CarteFcScreen() {
           </article>
         </div>
 
-        {/* Customization & Resident Switcher */}
+        {/* Evolution Tracker & Customization */}
         <section
-          aria-label="Personnaliser la carte joueur"
+          aria-label="Progression Player Evolution et personnalisation"
           className="lg:col-span-7 bg-[#121720] border border-[#252E3D] rounded-xl p-6 flex flex-col gap-5"
         >
+          {/* Player Evolution Progress Panel */}
+          <div className="rounded-lg bg-[#0A0D12] border border-[#E8B931]/35 p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-widest text-[#E8B931]">
+                  PLAYER EVOLUTION · PALIER {evolution.level}/5
+                </p>
+                <h2 className="font-athletic uppercase text-2xl font-extrabold text-[#F4F6F9]">
+                  {evolution.cardFrame} — {evolution.xp} XP
+                </h2>
+              </div>
+              <span className="font-mono text-xs font-bold text-[#3EE089] tabular-nums">
+                {evolution.progressPercent}%
+              </span>
+            </div>
+
+            <div
+              className="w-full h-2.5 rounded-full bg-[#1A212E] overflow-hidden"
+              role="progressbar"
+              aria-valuenow={evolution.progressPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Progression Player Evolution"
+            >
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{ width: `${evolution.progressPercent}%`, backgroundColor: borderAccent }}
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {evolution.souvenirBadges.length > 0 ? (
+                evolution.souvenirBadges.map((badge) => (
+                  <span
+                    key={badge}
+                    className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded bg-[#1E9E5A]/15 text-[#3EE089] border border-[#1E9E5A]/40"
+                  >
+                    ★ {badge}
+                  </span>
+                ))
+              ) : (
+                <span className="font-mono text-[11px] text-[#9AA6B8]">
+                  Dispute ton 1er match officiel ou valide une mission pour débloquer tes badges souvenirs.
+                </span>
+              )}
+            </div>
+          </div>
+
           <div className="space-y-2">
             <h2 className="font-athletic uppercase text-2xl font-extrabold text-[#F4F6F9]">
               Changer de résident
@@ -215,18 +275,18 @@ export function CarteFcScreen() {
           </div>
 
           <p className="text-xs text-[#9AA6B8] leading-relaxed border-t border-[#252E3D] pt-4">
-            Les statistiques affichées proviennent uniquement des matchs réellement joués dans le moteur du tournoi. Aucun chiffre n&apos;est inventé avant le coup d&apos;envoi.
+            La carte évolue uniquement à partir des matchs observés ({observed.matchesPlayed} MJ, {observed.wins}V, {observed.goalsFor} buts) et des missions de la soirée ({doneMissions} accomplies). Elle devient ton souvenir personnalisé VOLÉE 94.
           </p>
 
           <button
             type="button"
-            onClick={() => showToast(`Carte TUNNEL 90' de ${player.pseudo} prête à partager`)}
+            onClick={() => showToast(`Carte Souvenir VOLÉE 94 de ${player.pseudo} (Niv. ${evolution.level}) prête à partager`)}
             className="w-full inline-flex items-center justify-center gap-2 bg-[#E8B931] text-[#0A0D12] px-4 py-3 clip-angle-60 font-bold text-sm hover:bg-[#F5CA4C] transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               share
             </span>
-            <span>Partager ma carte joueur</span>
+            <span>Partager ma carte évolutive</span>
           </button>
         </section>
       </div>

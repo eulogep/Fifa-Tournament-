@@ -1,14 +1,33 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTournament } from '../context/TournamentContext';
 import { FootballJerseyCrest } from '../components/FootballJerseyCrest';
 import { computeObservedPlayerStats } from '../utils/creativeResetLogic';
+import { evaluateEveningMissions } from '../utils/smartOrganizerLogic';
 import type { ScreenId } from '../types/tournament';
 
 export function EspaceJoueurScreen() {
-  const { state, activePlayer, getPlayerClub, setActivePlayerId, setActiveScreen } = useTournament();
+  const {
+    state,
+    activePlayer,
+    getPlayerClub,
+    setActivePlayerId,
+    setActiveScreen,
+    toggleManualMission,
+    acceptRematch,
+  } = useTournament();
 
   const club = getPlayerClub(activePlayer.id);
   const stats = computeObservedPlayerStats(activePlayer.id, state.matches);
+  const missions = useMemo(
+    () => evaluateEveningMissions(state.missions ?? [], activePlayer.id, state),
+    [state, activePlayer.id],
+  );
+  const completedMissionsCount = missions.filter((m) => m.completed).length;
+
+  const myRematches = (state.rematches ?? []).filter(
+    (r) => r.challengerId === activePlayer.id || r.opponentId === activePlayer.id,
+  );
+
   const myMatches = state.matches.filter(
     (m) => m.homePlayerId === activePlayer.id || m.awayPlayerId === activePlayer.id,
   );
@@ -27,9 +46,9 @@ export function EspaceJoueurScreen() {
 
   const quickLinks: { id: ScreenId; title: string; sub: string; icon: string }[] = [
     { id: 'pass', title: 'Mon Pass QR', sub: `#RC-${activePlayer.room} · 0 €`, icon: 'qr_code_2' },
-    { id: 'carte-fc', title: 'Ma Carte Joueur FC', sub: 'Stats réelles & portrait libre', icon: 'badge' },
-    { id: 'equipes', title: 'Équipes FIFA', sub: club?.name ?? 'Choisir un club', icon: 'shield' },
-    { id: 'paris', title: 'Paris & Défis', sub: `${state.pointsWallet} pts à miser`, icon: 'toll' },
+    { id: 'carte-fc', title: 'Ma Carte & Évolution', sub: 'Progression réelle & souvenir', icon: 'badge' },
+    { id: 'battle', title: 'Rivalités & Revanches', sub: 'Historique H2H & défi amical', icon: 'swords' },
+    { id: 'champion', title: 'Best Moments & Hall of Fame', sub: `VOLÉE 94 · Éd. #${state.editionNumber ?? 1}`, icon: 'emoji_events' },
     { id: 'boutique', title: 'Boutique BDE', sub: `Bon actif : ${state.voucherEur.toFixed(2).replace('.', ',')} €`, icon: 'storefront' },
     { id: 'sondage', title: 'Sondage & Idées', sub: 'Noter la soirée & proposer', icon: 'rate_review' },
   ];
@@ -40,7 +59,7 @@ export function EspaceJoueurScreen() {
       <section aria-label="Espace Joueur" className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-[11px] font-bold uppercase tracking-wider bg-[#1E9E5A] text-[#0A0D12] px-2.5 py-0.5 clip-angle-60">
-            RÔLE JOUEUR / RÉSIDENT
+            RÔLE JOUEUR · VOLÉE 94 #{state.editionNumber ?? 1}
           </span>
           <button
             type="button"
@@ -137,6 +156,125 @@ export function EspaceJoueurScreen() {
         </div>
       </section>
 
+      {/* 01 — Missions de la soirée */}
+      <section
+        aria-label="Missions de la soirée"
+        className="rounded-xl border border-[#252E3D] bg-[#121720] p-5 flex flex-col gap-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span className="font-mono text-[10px] uppercase tracking-widest text-[#E8B931]">
+              01 · OBJECTIFS FACULTATIFS
+            </span>
+            <h2 className="font-athletic uppercase text-2xl font-extrabold text-[#F4F6F9]">
+              Missions de la soirée
+            </h2>
+          </div>
+          <span className="font-mono text-xs font-bold px-3 py-1 rounded bg-[#0A0D12] border border-[#E8B931]/40 text-[#E8B931] tabular-nums self-start sm:self-auto">
+            {completedMissionsCount}/{missions.length} accomplies
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {missions.map((mission) => (
+            <div
+              key={mission.id}
+              className={`rounded-lg border p-3.5 flex items-start justify-between gap-3 transition-colors ${
+                mission.completed
+                  ? 'bg-[#1E9E5A]/10 border-[#1E9E5A]/45'
+                  : 'bg-[#0A0D12] border-[#252E3D]'
+              }`}
+            >
+              <div className="flex flex-col gap-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#1A212E] text-[#9AA6B8]">
+                    {mission.category}
+                  </span>
+                  <span className="font-mono text-[10px] font-bold text-[#E8B931] tabular-nums">
+                    +{mission.rewardPts} pts
+                  </span>
+                  <span className="font-mono text-[10px] text-[#3EE089]">
+                    {mission.progressLabel}
+                  </span>
+                </div>
+                <p className="font-body text-sm font-bold text-[#F4F6F9]">{mission.title}</p>
+                <p className="font-body text-xs text-[#9AA6B8]">{mission.description}</p>
+              </div>
+              {mission.isAutoTracked ? (
+                <span
+                  className={`shrink-0 font-mono text-[10px] font-bold px-2.5 py-1.5 rounded border ${
+                    mission.completed
+                      ? 'bg-[#1E9E5A] text-[#0A0D12] border-[#1E9E5A]'
+                      : 'bg-[#121720] text-[#9AA6B8] border-[#252E3D]'
+                  }`}
+                >
+                  {mission.completed ? 'Auto ✓' : 'Suivi live'}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  aria-pressed={mission.completed}
+                  onClick={() => toggleManualMission(mission.id)}
+                  className={`shrink-0 font-mono text-[11px] font-bold px-2.5 py-1.5 rounded border transition-colors ${
+                    mission.completed
+                      ? 'bg-[#1E9E5A] text-[#0A0D12] border-[#1E9E5A]'
+                      : 'bg-[#121720] text-[#F4F6F9] border-[#E8B931]/50 hover:bg-[#E8B931] hover:text-[#0A0D12]'
+                  }`}
+                >
+                  {mission.completed ? 'Validée ✓' : 'Valider'}
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Friendly Rematches Banner if any */}
+      {myRematches.length > 0 && (
+        <section
+          aria-label="Revanches amicales actives"
+          className="rounded-xl border border-[#252E3D] bg-[#121720] p-4 flex flex-col gap-2.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold uppercase text-[#E8B931]">
+              Revanches amicales · Rivalry System
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveScreen('battle')}
+              className="font-mono text-xs text-[#9AA6B8] hover:text-[#E8B931]"
+            >
+              Ouvrir les rivalités →
+            </button>
+          </div>
+          {myRematches.map((rem) => {
+            const p1 = state.players.find((p) => p.id === rem.challengerId)?.shortName ?? 'Joueur';
+            const p2 = state.players.find((p) => p.id === rem.opponentId)?.shortName ?? 'Joueur';
+            return (
+              <div
+                key={rem.id}
+                className="flex flex-wrap items-center justify-between gap-2 bg-[#0A0D12] border border-[#252E3D] rounded-lg px-3.5 py-2.5"
+              >
+                <span className="font-body text-xs text-[#F4F6F9]">
+                  <strong>{p1}</strong> défie <strong>{p2}</strong> en revanche amicale ({rem.createdAt})
+                </span>
+                {rem.status === 'Proposée' ? (
+                  <button
+                    type="button"
+                    onClick={() => acceptRematch(rem.id)}
+                    className="px-3 py-1 rounded bg-[#1E9E5A] text-[#0A0D12] font-mono text-[11px] font-bold hover:bg-[#3EE089]"
+                  >
+                    Accepter la revanche
+                  </button>
+                ) : (
+                  <span className="font-mono text-[11px] font-bold text-[#3EE089]">Acceptée ✓</span>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      )}
+
       {/* Next Scheduled Match */}
       {nextMatch && (
         <section
@@ -160,7 +298,7 @@ export function EspaceJoueurScreen() {
               onClick={() => setActiveScreen('battle')}
               className="px-3.5 py-2 bg-[#1A212E] border border-[#252E3D] rounded text-xs font-semibold text-[#F4F6F9] hover:border-[#E8B931] transition-colors"
             >
-              Affiche VS
+              Rivalité & VS
             </button>
             <button
               type="button"

@@ -1,16 +1,48 @@
 import React from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { VAULT_CHEST_IMG, useTournament } from '../context/TournamentContext';
 import { ResilientImage } from '../components/AppShell';
 import { FootballJerseyCrest } from '../components/FootballJerseyCrest';
+import { IVRY_GAME_ASSETS } from '../data/footballGamingDna';
+import { computeHeadToHead } from '../utils/smartOrganizerLogic';
 
 export function TvBroadcastScreen() {
-  const { state, getStandings, getPlayerClub, adjustMatchScore } = useTournament();
+  const {
+    state,
+    getStandings,
+    getPlayerClub,
+    adjustMatchScore,
+    triggerPlayerWalkout,
+    clearPlayerWalkout,
+  } = useTournament();
 
   const liveMatch = state.matches.find((m) => m.status === 'En direct') ?? state.matches[0];
   const homePlayer = state.players.find((p) => p.id === liveMatch.homePlayerId);
   const awayPlayer = state.players.find((p) => p.id === liveMatch.awayPlayerId);
   const homeClub = homePlayer ? getPlayerClub(homePlayer.id) : undefined;
   const awayClub = awayPlayer ? getPlayerClub(awayPlayer.id) : undefined;
+
+  const walkoutMatch = state.activeWalkoutMatchId
+    ? state.matches.find((m) => m.id === state.activeWalkoutMatchId)
+    : null;
+  const walkoutHome = walkoutMatch
+    ? state.players.find((p) => p.id === walkoutMatch.homePlayerId)
+    : undefined;
+  const walkoutAway = walkoutMatch
+    ? state.players.find((p) => p.id === walkoutMatch.awayPlayerId)
+    : undefined;
+  const walkoutHomeClub = walkoutHome ? getPlayerClub(walkoutHome.id) : undefined;
+  const walkoutAwayClub = walkoutAway ? getPlayerClub(walkoutAway.id) : undefined;
+  const walkoutH2h =
+    walkoutHome && walkoutAway
+      ? computeHeadToHead(
+          walkoutHome.id,
+          walkoutAway.id,
+          state.matches,
+          walkoutHome.shortName,
+          walkoutAway.shortName,
+        )
+      : null;
 
   const standingsA = getStandings('A');
   const standingsB = getStandings('B');
@@ -19,6 +51,124 @@ export function TvBroadcastScreen() {
 
   return (
     <div className="min-h-screen max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-6">
+      {/* 03 — Cinematic Player Walkout Overlay */}
+      <AnimatePresence>
+        {walkoutMatch && walkoutHome && walkoutAway && (
+          <motion.div
+            key={walkoutMatch.id}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Player Walkout : ${walkoutHome.shortName} contre ${walkoutAway.shortName}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-50 bg-[#070B12]/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+          >
+            <motion.div
+              initial={{ scale: 0.94, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.96, y: 12 }}
+              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-full max-w-5xl rounded-2xl overflow-hidden border-2 border-[#E8B931] bg-[#0A0D12] shadow-2xl"
+            >
+              <img
+                src={IVRY_GAME_ASSETS.rivalryStage}
+                alt="Entrée des joueurs VOLÉE 94"
+                className="absolute inset-0 w-full h-full object-cover opacity-30"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0A1A36]/90 via-[#0A0D12]/80 to-[#2B100F]/90" />
+
+              <div className="relative z-10 p-6 sm:p-10 flex flex-col gap-8">
+                {/* Walkout Header */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-xs font-bold uppercase px-3 py-1 bg-[#E8B931] text-[#0A0D12] clip-angle-60">
+                      03 · PLAYER WALKOUT · VOLÉE 94 #{state.editionNumber ?? 1}
+                    </span>
+                    <span className="font-mono text-xs text-[#C8D1DF]">
+                      {walkoutMatch.group.toUpperCase()} · {walkoutMatch.scheduledTime} ·{' '}
+                      {walkoutMatch.consoleStation ?? 'PS5 #1'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearPlayerWalkout}
+                    className="px-4 py-2 rounded-lg bg-[#121720] border border-[#E8B931]/60 text-xs font-mono font-bold text-[#F4F6F9] hover:bg-[#E8B931] hover:text-[#0A0D12] transition-colors"
+                  >
+                    Fermer le Walkout ✕
+                  </button>
+                </div>
+
+                {/* Opponents Entrance Showcase */}
+                <div className="grid grid-cols-1 md:grid-cols-11 items-center gap-6 py-4">
+                  <motion.div
+                    initial={{ x: -50, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{ delay: 0.1, duration: 0.35 }}
+                    className="md:col-span-5 bg-[#0D1627]/85 border-l-4 border-[#3B82F6] rounded-xl p-6 flex flex-col items-center md:items-end text-center md:text-right gap-3"
+                  >
+                    <FootballJerseyCrest clubId={walkoutHomeClub?.id} size={84} />
+                    <div>
+                      <p className="font-mono text-xs uppercase text-[#60A5FA]">
+                        {walkoutHomeClub?.name ?? 'Club FIFA'} · POULE {walkoutHome.poule}
+                      </p>
+                      <h2 className="font-athletic uppercase text-5xl sm:text-6xl font-extrabold text-white leading-none mt-1">
+                        {walkoutHome.shortName}
+                      </h2>
+                      <p className="font-mono text-xs text-[#C8D1DF] mt-1.5">
+                        {walkoutHome.pseudo} · Ch. {walkoutHome.room} · {walkoutHome.styleBadge}
+                      </p>
+                    </div>
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ scale: 0.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: 0.18, duration: 0.25 }}
+                    className="md:col-span-1 flex flex-col items-center justify-center"
+                  >
+                    <span className="font-athletic uppercase text-6xl font-extrabold text-[#E8B931] tracking-wider">
+                      VS
+                    </span>
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ x: 50, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{ delay: 0.1, duration: 0.35 }}
+                    className="md:col-span-5 bg-[#221012]/85 border-r-4 border-[#FF5A36] rounded-xl p-6 flex flex-col items-center md:items-start text-center md:text-left gap-3"
+                  >
+                    <FootballJerseyCrest clubId={walkoutAwayClub?.id} size={84} />
+                    <div>
+                      <p className="font-mono text-xs uppercase text-[#FF7A59]">
+                        {walkoutAwayClub?.name ?? 'Club FIFA'} · POULE {walkoutAway.poule}
+                      </p>
+                      <h2 className="font-athletic uppercase text-5xl sm:text-6xl font-extrabold text-white leading-none mt-1">
+                        {walkoutAway.shortName}
+                      </h2>
+                      <p className="font-mono text-xs text-[#C8D1DF] mt-1.5">
+                        {walkoutAway.pseudo} · Ch. {walkoutAway.room} · {walkoutAway.styleBadge}
+                      </p>
+                    </div>
+                  </motion.div>
+                </div>
+
+                {/* Head-to-head Broadcast Strip */}
+                <div className="bg-[#121720]/90 border border-[#252E3D] rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-mono text-xs font-bold text-[#E8B931]">
+                    {walkoutH2h?.headline ?? walkoutMatch.h2h}
+                  </span>
+                  <span className="font-mono text-xs text-[#9AA6B8]">
+                    SALLE COMMUNE B2 · ENTRÉE EN SCÈNE SUR GRAND ÉCRAN
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Broadcast Top Bug */}
       <header className="bg-[#121720] border border-[#252E3D] rounded-xl px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
@@ -29,16 +179,25 @@ export function TvBroadcastScreen() {
           </div>
           <div>
             <h1 className="font-athletic uppercase text-2xl font-extrabold text-[#F4F6F9] leading-none">
-              RESIDENCE CUP · SALON COMMUN SALLE B2
+              VOLÉE 94 #{state.editionNumber ?? 1} · SALON COMMUN SALLE B2
             </h1>
             <p className="font-mono text-xs text-[#9AA6B8] mt-1">
               DIFFUSION GRAND ÉCRAN · PHASE : {state.phase.toUpperCase()} · 8 JOUEURS · 0 €
             </p>
           </div>
         </div>
-        <span className="font-mono text-xs font-bold text-[#E8B931]">
-          RÉCOMPENSE : {state.vaultOpen ? 'RÉVÉLATION EN SALLE' : 'SCELLÉE JUSQU’À LA FINALE'}
-        </span>
+        <div className="flex items-center gap-3 flex-wrap">
+          <button
+            type="button"
+            onClick={() => triggerPlayerWalkout(liveMatch.id)}
+            className="px-3.5 py-2 bg-[#E8B931] text-[#0A0D12] clip-angle-60 font-mono text-xs font-bold hover:bg-[#F5CA4C]"
+          >
+            Lancer Player Walkout TV
+          </button>
+          <span className="font-mono text-xs font-bold text-[#E8B931]">
+            RÉCOMPENSE : {state.vaultOpen ? 'RÉVÉLATION EN SALLE' : 'SCELLÉE JUSQU’À LA FINALE'}
+          </span>
+        </div>
       </header>
 
       {state.tvAnnouncement && (

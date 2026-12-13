@@ -1,6 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
+  BestMoment,
   Club,
+  ConsoleStation,
+  ConsoleStationId,
   ImprovementProposal,
   ProposalCategory,
   ResidentPlayer,
@@ -8,10 +11,17 @@ import type {
   ScreenId,
   SelectionMode,
   SurveyResponse,
+  TimelineEvent,
+  TournamentIncident,
   TournamentMatch,
   TournamentState,
 } from '../types/tournament';
 import { computeAutoWinners } from '../utils/tournamentOpsLogic';
+import {
+  buildSmartSchedule,
+  generateEventReport,
+  shiftTimeString,
+} from '../utils/smartOrganizerLogic';
 
 export const HERO_MATCHDAY_IMG = '/src/assets/images/hero_matchday_pitch_1797134184087.jpg';
 export const VAULT_CHEST_IMG = '/src/assets/images/vault_mystery_chest_1797134185252.jpg';
@@ -170,6 +180,7 @@ export const INITIAL_STATE: TournamentState = {
       note: 'Égalisation sur corner',
       scheduledTime: '21:25',
       h2h: 'Match décisif pour la 3e place',
+      consoleStation: 'PS5 #1',
     },
     {
       id: 'm3',
@@ -404,6 +415,118 @@ export const INITIAL_STATE: TournamentState = {
       createdAt: 'Ce soir',
     },
   ],
+  editionNumber: 1,
+  consoles: [
+    { id: 'PS5 #1', label: 'PS5 #1 · Grand Écran TV Salle B2', status: 'En match', idleMinutes: 0 },
+    { id: 'PS5 #2', label: 'PS5 #2 · Poste Latéral Poules', status: 'Disponible', idleMinutes: 14 },
+  ],
+  missions: [
+    {
+      id: 'mis-win',
+      title: 'Remporter un match officiel',
+      description: 'Décroche au moins une victoire en poules ou phase finale',
+      category: 'Match',
+      rewardPts: 20,
+      autoRule: 'win_1',
+      manualDone: false,
+    },
+    {
+      id: 'mis-goals',
+      title: 'Marquer 3 buts dans la soirée',
+      description: 'Cumule 3 buts marqués sur tes rencontres observées',
+      category: 'Match',
+      rewardPts: 25,
+      autoRule: 'goals_3',
+      manualDone: false,
+    },
+    {
+      id: 'mis-social',
+      title: 'Rencontrer un nouveau résident',
+      description: 'Fais connaissance avec un joueur d’un autre bâtiment de la résidence',
+      category: 'Social',
+      rewardPts: 15,
+      manualDone: false,
+    },
+    {
+      id: 'mis-challenge',
+      title: 'Participer à un défi bonus',
+      description: 'Valide un défi dans Paris, Pronos & Défis (Clean Sheet ou Remontada)',
+      category: 'Défi',
+      rewardPts: 15,
+      autoRule: 'challenge_1',
+      manualDone: false,
+    },
+    {
+      id: 'mis-fairplay',
+      title: 'Distinction Fair-Play VOLÉE 94',
+      description: 'Check manettes, poignée de main et respect des pauses en Salle B2',
+      category: 'Fair-Play',
+      rewardPts: 20,
+      manualDone: true,
+    },
+  ],
+  rematches: [
+    {
+      id: 'rem-1',
+      challengerId: 'ines',
+      opponentId: 'toi',
+      status: 'Proposée',
+      createdAt: '21:10',
+    },
+  ],
+  bestMoments: [
+    {
+      id: 'bm-1',
+      title: 'Volée décisive à la 88e minute',
+      category: 'Meilleur but',
+      playersInvolved: 'Toi (Real) vs Inès (PSG)',
+      description: 'Reprise de volée en lucarne sur centre en retrait devant toute la Salle B2.',
+      consentConfirmed: true,
+      createdAt: '20:58',
+    },
+    {
+      id: 'bm-2',
+      title: 'Égalisation sur corner à la dernière seconde',
+      category: 'Remontada',
+      playersInvolved: 'Chloé (Liverpool) vs Sami (Inter)',
+      description: 'Tête plongeante au premier poteau dans le temps additionnel.',
+      consentConfirmed: true,
+      createdAt: '21:29',
+    },
+  ],
+  hallOfFame: [
+    {
+      editionNumber: 0,
+      label: 'VOLÉE 94 · Édition Pilote (Hiver)',
+      dateLabel: 'Session Test · Salle B2',
+      champion: 'Lucas · Ch. 112',
+      championClub: 'Manchester City',
+      runnerUp: 'Inès · Ch. 308 (PSG)',
+      topScorer: 'Mehdi · 9 buts',
+      fairPlayWinner: 'Chloé · Ch. 104',
+      totalGoals: 26,
+      highlightNote: 'Finale jouée aux tirs au but (5-4) dans une salle commune pleine à craquer.',
+    },
+  ],
+  incidents: [
+    {
+      id: 'inc-1',
+      matchId: 'm2',
+      type: 'Retard',
+      description: 'Sami (Ch. 209) arrivé avec 5 min de décalage sur le poste PS5 #1.',
+      status: 'Ouvert',
+      createdAt: '21:22',
+    },
+  ],
+  timeline: [
+    { id: 'tl-1', time: '20:20', kind: 'system', label: 'Ouverture Salle B2 · Pointage des 6 premiers résidents' },
+    { id: 'tl-2', time: '20:35', kind: 'system', label: 'Tirage au sort VOLÉE 94 diffusé sur la TV' },
+    { id: 'tl-3', time: '20:45', kind: 'walkout', label: 'Walkout TV : Toi (Real) vs Inès (PSG)' },
+    { id: 'tl-4', time: '20:58', kind: 'match', label: 'Score validé · Poule A : Toi 2–1 Inès (but décisif 88e)' },
+    { id: 'tl-5', time: '21:18', kind: 'match', label: 'Fin de match · Poule B : Lucas 3–1 Mehdi (en attente validation)' },
+    { id: 'tl-6', time: '21:22', kind: 'incident', label: 'Incident ouvert · Retard signalé sur Chloé vs Sami' },
+  ],
+  activeWalkoutMatchId: null,
 };
 
 export interface StandingRow {
@@ -441,7 +564,7 @@ interface TournamentContextValue {
   // Matches & Scores
   adjustMatchScore: (matchId: string, side: 'H' | 'A', delta: number, wrapMod?: number) => void;
   setMatchStatus: (matchId: string, status: TournamentMatch['status']) => void;
-  setMatchConsole: (matchId: string, station: 'PS5 #1' | 'PS5 #2') => void;
+  setMatchConsole: (matchId: string, station: ConsoleStationId) => void;
   updateMatchNote: (matchId: string, note: string) => void;
   toggleMatchValidated: (matchId: string) => void;
   validateAllFinishedMatches: () => void;
@@ -492,6 +615,32 @@ interface TournamentContextValue {
   }) => void;
   upvoteProposal: (proposalId: string) => void;
   cycleProposalStatus: (proposalId: string) => void;
+  // VOLÉE 94 Experience & Smart Organizer
+  toggleManualMission: (missionId: string) => void;
+  proposeRematch: (challengerId: string, opponentId: string) => void;
+  acceptRematch: (rematchId: string) => void;
+  addBestMoment: (input: {
+    title: string;
+    category: BestMoment['category'];
+    playersInvolved: string;
+    description: string;
+    consentConfirmed: boolean;
+  }) => boolean;
+  triggerPlayerWalkout: (matchId: string) => void;
+  clearPlayerWalkout: () => void;
+  applySmartSchedule: () => void;
+  shiftScheduleDelay: (deltaMinutes: number) => void;
+  setConsoleStatus: (consoleId: ConsoleStationId, status: ConsoleStation['status']) => void;
+  addExtraConsole: () => void;
+  applyNoShowForfeit: (matchId: string, absentSide: 'H' | 'A') => void;
+  replaceNoShowPlayer: (matchId: string, side: 'H' | 'A', replacementId: string) => void;
+  addIncident: (input: {
+    matchId: string;
+    type: TournamentIncident['type'];
+    description: string;
+  }) => void;
+  resolveIncident: (incidentId: string) => void;
+  startNextEdition: () => void;
   resetAllDemoData: () => void;
 }
 
@@ -502,22 +651,35 @@ function loadInitialState(): TournamentState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_STATE;
     const parsed = JSON.parse(raw) as Partial<TournamentState>;
-    return { ...INITIAL_STATE, ...parsed };
+    return {
+      ...INITIAL_STATE,
+      ...parsed,
+      editionNumber: parsed.editionNumber ?? INITIAL_STATE.editionNumber,
+      consoles: parsed.consoles?.length ? parsed.consoles : INITIAL_STATE.consoles,
+      missions: parsed.missions?.length ? parsed.missions : INITIAL_STATE.missions,
+      rematches: parsed.rematches ?? INITIAL_STATE.rematches,
+      bestMoments: parsed.bestMoments ?? INITIAL_STATE.bestMoments,
+      hallOfFame: parsed.hallOfFame?.length ? parsed.hallOfFame : INITIAL_STATE.hallOfFame,
+      incidents: parsed.incidents ?? INITIAL_STATE.incidents,
+      timeline: parsed.timeline?.length ? parsed.timeline : INITIAL_STATE.timeline,
+      activeWalkoutMatchId: parsed.activeWalkoutMatchId ?? null,
+    };
   } catch {
     return INITIAL_STATE;
   }
 }
 
+const VALID_SCREENS: ScreenId[] = [
+  'roles', 'espace-joueur', 'arene', 'equipes', 'tirage', 'scores', 'pass', 'coffre', 'paris',
+  'boutique', 'carte-fc', 'battle', 'champion', 'arbitre', 'organisateur',
+  'vendeur', 'admin', 'console', 'tv', 'sondage',
+];
+
 export function TournamentProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<TournamentState>(loadInitialState);
   const [activeScreen, setActiveScreen] = useState<ScreenId>(() => {
     const hash = window.location.hash.replace('#', '') as ScreenId;
-    const valid: ScreenId[] = [
-      'roles', 'espace-joueur', 'arene', 'equipes', 'tirage', 'scores', 'pass', 'coffre', 'paris',
-      'boutique', 'carte-fc', 'battle', 'champion', 'arbitre', 'organisateur',
-      'vendeur', 'admin', 'console', 'tv', 'sondage',
-    ];
-    return valid.includes(hash) ? hash : 'arene';
+    return VALID_SCREENS.includes(hash) ? hash : 'arene';
   });
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -562,8 +724,22 @@ export function TournamentProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   useEffect(() => {
-    window.location.hash = activeScreen;
+    const currentHash = window.location.hash.replace('#', '');
+    if (currentHash !== activeScreen) {
+      window.location.hash = activeScreen;
+    }
   }, [activeScreen]);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace('#', '') as ScreenId;
+      if (VALID_SCREENS.includes(hash)) {
+        setActiveScreen((prev) => (prev === hash ? prev : hash));
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   const activePlayer = useMemo(
     () => state.players.find((p) => p.id === state.activePlayerId) ?? state.players[0],
@@ -926,7 +1102,7 @@ export function TournamentProvider({ children }: { children: React.ReactNode }) 
   );
 
   const setMatchConsole = useCallback(
-    (matchId: string, station: 'PS5 #1' | 'PS5 #2') => {
+    (matchId: string, station: ConsoleStationId) => {
       updateState((prev) => ({
         ...prev,
         matches: prev.matches.map((m) => (m.id === matchId ? { ...m, consoleStation: station } : m)),
@@ -1351,6 +1527,383 @@ export function TournamentProvider({ children }: { children: React.ReactNode }) 
     [updateState, showToast],
   );
 
+  const makeNowHHMM = () => {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  };
+
+  const appendTimeline = (prev: TournamentState, kind: TimelineEvent['kind'], label: string): TimelineEvent[] => [
+    { id: `tl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, time: makeNowHHMM(), kind, label },
+    ...(prev.timeline ?? []),
+  ];
+
+  const toggleManualMission = useCallback(
+    (missionId: string) => {
+      let toastMsg = '';
+      updateState((prev) => {
+        const missions = prev.missions ?? INITIAL_STATE.missions ?? [];
+        let deltaPts = 0;
+        const nextMissions = missions.map((m) => {
+          if (m.id !== missionId) return m;
+          const nextDone = !m.manualDone;
+          deltaPts = nextDone ? m.rewardPts : -m.rewardPts;
+          toastMsg = nextDone
+            ? `Mission validée (+${m.rewardPts} pts) : ${m.title}`
+            : `Mission décochée : ${m.title}`;
+          return { ...m, manualDone: nextDone };
+        });
+        return {
+          ...prev,
+          pointsWallet: Math.max(0, prev.pointsWallet + deltaPts),
+          missions: nextMissions,
+        };
+      });
+      if (toastMsg) showToast(toastMsg);
+    },
+    [updateState, showToast],
+  );
+
+  const proposeRematch = useCallback(
+    (challengerId: string, opponentId: string) => {
+      if (challengerId === opponentId) {
+        showToast('Choisis deux joueurs différents pour une revanche');
+        return;
+      }
+      updateState((prev) => {
+        const p1 = prev.players.find((p) => p.id === challengerId)?.shortName ?? 'Joueur 1';
+        const p2 = prev.players.find((p) => p.id === opponentId)?.shortName ?? 'Joueur 2';
+        return {
+          ...prev,
+          rematches: [
+            {
+              id: `rem_${Date.now()}`,
+              challengerId,
+              opponentId,
+              status: 'Proposée',
+              createdAt: makeNowHHMM(),
+            },
+            ...(prev.rematches ?? []),
+          ],
+          timeline: appendTimeline(prev, 'system', `Revanche amicale proposée : ${p1} défie ${p2}`),
+        };
+      });
+      showToast('Revanche amicale proposée !');
+    },
+    [updateState, showToast],
+  );
+
+  const acceptRematch = useCallback(
+    (rematchId: string) => {
+      updateState((prev) => ({
+        ...prev,
+        rematches: (prev.rematches ?? []).map((r) =>
+          r.id === rematchId ? { ...r, status: 'Acceptée' } : r,
+        ),
+        timeline: appendTimeline(prev, 'system', 'Revanche amicale acceptée en Salle B2'),
+      }));
+      showToast('Revanche amicale acceptée !');
+    },
+    [updateState, showToast],
+  );
+
+  const addBestMoment = useCallback(
+    (input: {
+      title: string;
+      category: BestMoment['category'];
+      playersInvolved: string;
+      description: string;
+      consentConfirmed: boolean;
+    }): boolean => {
+      if (!input.consentConfirmed) {
+        showToast('Accord explicite des participants obligatoire avant publication');
+        return false;
+      }
+      const cleanTitle = input.title.trim();
+      if (!cleanTitle) {
+        showToast('Indique un titre pour ce Best Moment');
+        return false;
+      }
+      updateState((prev) => ({
+        ...prev,
+        bestMoments: [
+          {
+            id: `bm_${Date.now()}`,
+            title: cleanTitle,
+            category: input.category,
+            playersInvolved: input.playersInvolved.trim() || 'Résidents Salle B2',
+            description: input.description.trim() || 'Moment validé par les joueurs présents.',
+            consentConfirmed: true,
+            createdAt: makeNowHHMM(),
+          },
+          ...(prev.bestMoments ?? []),
+        ],
+        timeline: appendTimeline(prev, 'moment', `Best Moment (${input.category}) : ${cleanTitle}`),
+      }));
+      showToast('Best Moment archivé avec accord des joueurs !');
+      return true;
+    },
+    [updateState, showToast],
+  );
+
+  const triggerPlayerWalkout = useCallback(
+    (matchId: string) => {
+      updateState((prev) => {
+        const m = prev.matches.find((x) => x.id === matchId);
+        const hp = prev.players.find((p) => p.id === m?.homePlayerId)?.shortName ?? 'Dom.';
+        const ap = prev.players.find((p) => p.id === m?.awayPlayerId)?.shortName ?? 'Ext.';
+        return {
+          ...prev,
+          activeWalkoutMatchId: matchId,
+          tvAnnouncement: m ? `WALKOUT EN DIRECT : ${hp} vs ${ap} (${m.group})` : prev.tvAnnouncement,
+          timeline: appendTimeline(prev, 'walkout', `Walkout TV lancé : ${hp} vs ${ap} (${m?.group ?? 'Match'})`),
+        };
+      });
+      showToast('Player Walkout lancé sur la TV Salle B2 !');
+    },
+    [updateState, showToast],
+  );
+
+  const clearPlayerWalkout = useCallback(() => {
+    updateState((prev) => ({ ...prev, activeWalkoutMatchId: null }));
+    showToast('Walkout TV fermé');
+  }, [updateState, showToast]);
+
+  const applySmartSchedule = useCallback(() => {
+    let assignedCount = 0;
+    updateState((prev) => {
+      const consoles = prev.consoles ?? INITIAL_STATE.consoles ?? [];
+      const plan = buildSmartSchedule(prev.matches, consoles, '21:40', 15);
+      assignedCount = plan.length;
+      if (plan.length === 0) return prev;
+      const planMap = new Map(plan.map((p) => [p.matchId, p]));
+      const nextMatches = prev.matches.map((m) => {
+        const slot = planMap.get(m.id);
+        return slot ? { ...m, scheduledTime: slot.scheduledTime, consoleStation: slot.consoleStation } : m;
+      });
+      const nextConsoles = consoles.map((c) =>
+        c.status === 'Disponible' ? { ...c, idleMinutes: 0 } : c,
+      );
+      return {
+        ...prev,
+        matches: nextMatches,
+        consoles: nextConsoles,
+        timeline: appendTimeline(prev, 'system', `Smart Scheduler appliqué sur ${plan.length} match(s) à venir`),
+      };
+    });
+    showToast(
+      assignedCount > 0
+        ? `Smart Scheduler : ${assignedCount} match(s) planifié(s) sans chevauchement`
+        : 'Aucun match à venir à replanifier',
+    );
+  }, [updateState, showToast]);
+
+  const shiftScheduleDelay = useCallback(
+    (deltaMinutes: number) => {
+      updateState((prev) => ({
+        ...prev,
+        matches: prev.matches.map((m) =>
+          m.status === 'À venir' ? { ...m, scheduledTime: shiftTimeString(m.scheduledTime, deltaMinutes) } : m,
+        ),
+        timeline: appendTimeline(
+          prev,
+          'system',
+          `Delay Manager : planning décalé de ${deltaMinutes > 0 ? `+${deltaMinutes}` : deltaMinutes} min`,
+        ),
+      }));
+      showToast(`Planning décalé de ${deltaMinutes > 0 ? `+${deltaMinutes}` : deltaMinutes} min`);
+    },
+    [updateState, showToast],
+  );
+
+  const setConsoleStatus = useCallback(
+    (consoleId: ConsoleStationId, status: ConsoleStation['status']) => {
+      updateState((prev) => ({
+        ...prev,
+        consoles: (prev.consoles ?? INITIAL_STATE.consoles ?? []).map((c) =>
+          c.id === consoleId ? { ...c, status, idleMinutes: status === 'Disponible' ? 0 : c.idleMinutes } : c,
+        ),
+      }));
+      showToast(`${consoleId} : ${status}`);
+    },
+    [updateState, showToast],
+  );
+
+  const addExtraConsole = useCallback(() => {
+    updateState((prev) => {
+      const current = prev.consoles ?? INITIAL_STATE.consoles ?? [];
+      if (current.some((c) => c.id === 'PS5 #3')) return prev;
+      return {
+        ...prev,
+        consoles: [
+          ...current,
+          { id: 'PS5 #3', label: 'PS5 #3 · Poste Renfort Poules', status: 'Disponible', idleMinutes: 0 },
+        ],
+        timeline: appendTimeline(prev, 'system', 'Console Manager : poste PS5 #3 ajouté'),
+      };
+    });
+    showToast('Poste PS5 #3 ajouté au tournoi !');
+  }, [updateState, showToast]);
+
+  const applyNoShowForfeit = useCallback(
+    (matchId: string, absentSide: 'H' | 'A') => {
+      updateState((prev) => {
+        const target = prev.matches.find((m) => m.id === matchId);
+        if (!target) return prev;
+        const absentId = absentSide === 'H' ? target.homePlayerId : target.awayPlayerId;
+        const absentName = prev.players.find((p) => p.id === absentId)?.shortName ?? 'Joueur';
+        return {
+          ...prev,
+          matches: prev.matches.map((m) =>
+            m.id === matchId
+              ? {
+                  ...m,
+                  scoreH: absentSide === 'H' ? 0 : 3,
+                  scoreA: absentSide === 'A' ? 0 : 3,
+                  status: 'Terminé',
+                  validated: true,
+                  note: `Forfait administratif 3-0 (${absentName} absent)`,
+                }
+              : m,
+          ),
+          timeline: appendTimeline(prev, 'incident', `No-show Manager : forfait 3-0 appliqué (${absentName} absent)`),
+        };
+      });
+      showToast('Forfait administratif 3-0 appliqué');
+    },
+    [updateState, showToast],
+  );
+
+  const replaceNoShowPlayer = useCallback(
+    (matchId: string, side: 'H' | 'A', replacementId: string) => {
+      updateState((prev) => {
+        const rep = prev.players.find((p) => p.id === replacementId);
+        if (!rep) return prev;
+        return {
+          ...prev,
+          matches: prev.matches.map((m) =>
+            m.id === matchId
+              ? {
+                  ...m,
+                  homePlayerId: side === 'H' ? replacementId : m.homePlayerId,
+                  awayPlayerId: side === 'A' ? replacementId : m.awayPlayerId,
+                  note: `Remplacement no-show : ${rep.shortName} entré en jeu`,
+                }
+              : m,
+          ),
+          timeline: appendTimeline(prev, 'system', `No-show Manager : ${rep.shortName} remplace un absent`),
+        };
+      });
+      showToast('Remplaçant assigné sur la feuille de match');
+    },
+    [updateState, showToast],
+  );
+
+  const addIncident = useCallback(
+    (input: { matchId: string; type: TournamentIncident['type']; description: string }) => {
+      const cleanDesc = input.description.trim();
+      if (!cleanDesc) {
+        showToast('Décris brièvement l’incident avant de l’enregistrer');
+        return;
+      }
+      updateState((prev) => ({
+        ...prev,
+        incidents: [
+          {
+            id: `inc_${Date.now()}`,
+            matchId: input.matchId,
+            type: input.type,
+            description: cleanDesc,
+            status: 'Ouvert',
+            createdAt: makeNowHHMM(),
+          },
+          ...(prev.incidents ?? []),
+        ],
+        timeline: appendTimeline(prev, 'incident', `Incident (${input.type}) : ${cleanDesc}`),
+      }));
+      showToast('Incident enregistré dans le journal arbitre');
+    },
+    [updateState, showToast],
+  );
+
+  const resolveIncident = useCallback(
+    (incidentId: string) => {
+      updateState((prev) => ({
+        ...prev,
+        incidents: (prev.incidents ?? []).map((i) =>
+          i.id === incidentId ? { ...i, status: 'Résolu' } : i,
+        ),
+        timeline: appendTimeline(prev, 'incident', 'Incident marqué résolu par l’organisateur'),
+      }));
+      showToast('Incident marqué résolu');
+    },
+    [updateState, showToast],
+  );
+
+  const startNextEdition = useCallback(() => {
+    let nextNum = 2;
+    updateState((prev) => {
+      const currentEd = prev.editionNumber ?? 1;
+      nextNum = currentEd + 1;
+      const report = generateEventReport(prev);
+      const finale = prev.matches.find((m) => m.group === 'Finale');
+      const runnerUpPlayer = finale
+        ? prev.players.find((p) => p.id === finale.awayPlayerId)
+        : prev.players[1];
+      const champPlayer = prev.players.find((p) => prev.grandChampion.includes(p.shortName));
+      const champClub = champPlayer
+        ? prev.clubs.find((c) => c.ownerId === champPlayer.id)?.name ?? 'Club FIFA'
+        : 'Real Madrid';
+
+      const archivedEdition = {
+        editionNumber: currentEd,
+        label: `VOLÉE 94 · Édition #${currentEd}`,
+        dateLabel: `Archivé · ${makeNowHHMM()}`,
+        champion: prev.grandChampion,
+        championClub: champClub,
+        runnerUp: runnerUpPlayer ? `${runnerUpPlayer.shortName} · Ch. ${runnerUpPlayer.room}` : 'Finaliste',
+        topScorer: report.topScorerLabel,
+        fairPlayWinner: 'Esprit Salle B2',
+        totalGoals: report.totalGoals,
+        highlightNote:
+          (prev.bestMoments ?? [])[0]?.title ??
+          `${report.attendanceCount}/${report.totalPlayers} résidents présents · note ${report.surveyAvgRating}/5.`,
+      };
+
+      const resetMatches = prev.matches.map((m) => ({
+        ...m,
+        scoreH: 0,
+        scoreA: 0,
+        status: 'À venir' as const,
+        validated: false,
+        note: '',
+      }));
+
+      return {
+        ...prev,
+        editionNumber: nextNum,
+        phase: 'Poules',
+        drawnCount: 0,
+        clubsLocked: false,
+        vaultOpen: false,
+        activeWalkoutMatchId: null,
+        tvAnnouncement: `Bienvenue à VOLÉE 94 — Édition #${nextNum} !`,
+        matches: resetMatches,
+        incidents: [],
+        rematches: [],
+        hallOfFame: [archivedEdition, ...(prev.hallOfFame ?? [])],
+        timeline: [
+          {
+            id: `tl_ed_${Date.now()}`,
+            time: makeNowHHMM(),
+            kind: 'system',
+            label: `Édition #${currentEd} archivée au Hall of Fame · Configuration dupliquée vers VOLÉE 94 #${nextNum}`,
+          },
+        ],
+      };
+    });
+    showToast(`VOLÉE 94 Édition #${nextNum} prête ! Édition précédente archivée au Hall of Fame.`);
+  }, [updateState, showToast]);
+
   const resetAllDemoData = useCallback(() => {
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -1417,6 +1970,21 @@ export function TournamentProvider({ children }: { children: React.ReactNode }) 
     submitSurveyFeedback,
     upvoteProposal,
     cycleProposalStatus,
+    toggleManualMission,
+    proposeRematch,
+    acceptRematch,
+    addBestMoment,
+    triggerPlayerWalkout,
+    clearPlayerWalkout,
+    applySmartSchedule,
+    shiftScheduleDelay,
+    setConsoleStatus,
+    addExtraConsole,
+    applyNoShowForfeit,
+    replaceNoShowPlayer,
+    addIncident,
+    resolveIncident,
+    startNextEdition,
     resetAllDemoData,
   };
 

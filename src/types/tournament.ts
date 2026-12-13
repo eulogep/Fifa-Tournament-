@@ -71,7 +71,7 @@ export interface TournamentMatch {
   note: string;
   scheduledTime: string;
   h2h: string;
-  consoleStation?: 'PS5 #1' | 'PS5 #2';
+  consoleStation?: 'PS5 #1' | 'PS5 #2' | 'PS5 #3';
 }
 
 export interface BetCandidate {
@@ -157,6 +157,72 @@ export interface ImprovementProposal {
   createdAt: string;
 }
 
+export type ConsoleStationId = 'PS5 #1' | 'PS5 #2' | 'PS5 #3';
+
+export interface ConsoleStation {
+  id: ConsoleStationId;
+  label: string;
+  status: 'Disponible' | 'En match' | 'Hors service';
+  idleMinutes: number;
+}
+
+export interface EveningMission {
+  id: string;
+  title: string;
+  description: string;
+  category: 'Match' | 'Social' | 'Défi' | 'Fair-Play';
+  rewardPts: number;
+  autoRule?: 'win_1' | 'goals_3' | 'challenge_1';
+  manualDone: boolean;
+}
+
+export interface FriendlyRematch {
+  id: string;
+  challengerId: string;
+  opponentId: string;
+  status: 'Proposée' | 'Acceptée';
+  createdAt: string;
+}
+
+export interface BestMoment {
+  id: string;
+  title: string;
+  category: 'Meilleur but' | 'Remontada' | 'Moment drôle';
+  playersInvolved: string;
+  description: string;
+  consentConfirmed: boolean;
+  createdAt: string;
+}
+
+export interface HallOfFameEdition {
+  editionNumber: number;
+  label: string;
+  dateLabel: string;
+  champion: string;
+  championClub: string;
+  runnerUp: string;
+  topScorer: string;
+  fairPlayWinner: string;
+  totalGoals: number;
+  highlightNote: string;
+}
+
+export interface TournamentIncident {
+  id: string;
+  matchId: string;
+  type: 'Déconnexion' | 'Contestation' | 'Retard' | 'Fair-Play';
+  description: string;
+  status: 'Ouvert' | 'Résolu';
+  createdAt: string;
+}
+
+export interface TimelineEvent {
+  id: string;
+  time: string;
+  kind: 'match' | 'walkout' | 'incident' | 'moment' | 'system';
+  label: string;
+}
+
 export interface TournamentState {
   activePlayerId: string;
   activeRole: RoleId;
@@ -186,4 +252,14 @@ export interface TournamentState {
   organizerChecklist: OrganizerChecklistItem[];
   surveyResponses: SurveyResponse[];
   improvementProposals: ImprovementProposal[];
+  // VOLÉE 94 Experience & Smart Organizer
+  editionNumber?: number;
+  consoles?: ConsoleStation[];
+  missions?: EveningMission[];
+  rematches?: FriendlyRematch[];
+  bestMoments?: BestMoment[];
+  hallOfFame?: HallOfFameEdition[];
+  incidents?: TournamentIncident[];
+  timeline?: TimelineEvent[];
+  activeWalkoutMatchId?: string | null;
 }
