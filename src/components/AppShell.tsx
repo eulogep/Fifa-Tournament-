@@ -106,9 +106,11 @@ export function ResilientImage({
 
 export function AppShell({
   children,
+  onOpenPrototype,
   onOpenDossier,
 }: {
   children: React.ReactNode;
+  onOpenPrototype?: () => void;
   onOpenDossier?: () => void;
 }) {
   const { activeScreen, setActiveScreen, toastMessage, activePlayer, state } = useTournament();
@@ -253,18 +255,32 @@ export function AppShell({
           ))}
         </nav>
 
-        {onOpenDossier && (
-          <div className="p-3 border-t border-[#252E3D]">
-            <button
-              type="button"
-              onClick={onOpenDossier}
-              className="w-full px-3 py-2 rounded-md text-left text-xs font-mono text-[#9AA6B8] hover:text-[#E8B931] hover:bg-[#161C27] transition-colors flex items-center justify-between"
-            >
-              <span>Dossier DA &amp; Campagne</span>
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                open_in_new
-              </span>
-            </button>
+        {(onOpenPrototype || onOpenDossier) && (
+          <div className="p-3 border-t border-[#252E3D] flex flex-col gap-1.5">
+            {onOpenPrototype && (
+              <button
+                type="button"
+                onClick={onOpenPrototype}
+                className="w-full px-3 py-2 rounded-md text-left text-xs font-mono font-bold text-[#F4F2EC] bg-[#FF4D2A]/15 border border-[#FF4D2A]/45 hover:bg-[#FF4D2A] hover:text-[#F4F2EC] transition-colors flex items-center justify-between"
+              >
+                <span>Expérience Game Feel</span>
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  sports_esports
+                </span>
+              </button>
+            )}
+            {onOpenDossier && (
+              <button
+                type="button"
+                onClick={onOpenDossier}
+                className="w-full px-3 py-2 rounded-md text-left text-xs font-mono text-[#9AA6B8] hover:text-[#E8B931] hover:bg-[#161C27] transition-colors flex items-center justify-between"
+              >
+                <span>Dossier DA &amp; Campagne</span>
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  open_in_new
+                </span>
+              </button>
+            )}
           </div>
         )}
       </aside>
@@ -469,6 +485,18 @@ export function AppShell({
               </div>
             ))}
 
+            {onOpenPrototype && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  onOpenPrototype();
+                }}
+                className="w-full py-2.5 rounded-md border border-[#FF4D2A]/60 text-xs font-mono font-bold text-[#F4F2EC] bg-[#FF4D2A]/20"
+              >
+                Retour Expérience Game Feel (Ivry 94)
+              </button>
+            )}
             {onOpenDossier && (
               <button
                 type="button"

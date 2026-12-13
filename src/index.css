@@ -125,3 +125,24 @@
     animation: none;
   }
 }
+
+/* COUP D'ENVOI IVRY 94 — 18° Football Gaming Bevel Grammar */
+.clip-kickoff {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+.clip-kickoff-sm {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+.clip-blade-18 {
+  clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+}
+
+.ivry-pitch-mesh {
+  background-image:
+    linear-gradient(to right, rgba(244, 242, 236, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 242, 236, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+

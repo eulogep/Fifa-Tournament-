@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { TournamentProvider, useTournament } from './context/TournamentContext';
 import { AppShell } from './components/AppShell';
 import { CreativeResetStudio } from './components/creative-reset/CreativeResetStudio';
+import { FootballGamingPrototype } from './game-experience/FootballGamingPrototype';
 import { AreneScreen } from './screens/AreneScreen';
 import { RolesHubScreen } from './screens/RolesHubScreen';
 import { EspaceJoueurScreen } from './screens/EspaceJoueurScreen';
@@ -78,17 +79,32 @@ function ScreenRouter() {
 }
 
 function AppRoot() {
-  const [workspaceMode, setWorkspaceMode] = useState<'engine' | 'dossier'>(() => {
+  const [workspaceMode, setWorkspaceMode] = useState<'prototype' | 'engine' | 'dossier'>(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get('mode') === 'dossier' ? 'dossier' : 'engine';
+    const mode = params.get('mode');
+    if (mode === 'engine') return 'engine';
+    if (mode === 'dossier') return 'dossier';
+    return 'prototype';
   });
+
+  if (workspaceMode === 'prototype') {
+    return (
+      <FootballGamingPrototype
+        onOpenEngine={() => setWorkspaceMode('engine')}
+        onOpenLegacyDossier={() => setWorkspaceMode('dossier')}
+      />
+    );
+  }
 
   if (workspaceMode === 'dossier') {
     return <CreativeResetStudio onOpenEngine={() => setWorkspaceMode('engine')} />;
   }
 
   return (
-    <AppShell onOpenDossier={() => setWorkspaceMode('dossier')}>
+    <AppShell
+      onOpenPrototype={() => setWorkspaceMode('prototype')}
+      onOpenDossier={() => setWorkspaceMode('dossier')}
+    >
       <ScreenRouter />
     </AppShell>
   );
