@@ -1,14 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { useTournament } from '../context/TournamentContext';
+import { FootballJerseyCrest } from '../components/FootballJerseyCrest';
+
+const REF_TAGS = ['Prolongations', 'TAB', 'Carton rouge', 'Clean sheet', 'But décisif'];
 
 export function ArbitreScreen() {
   const {
     state,
     getPlayerClub,
     adjustMatchScore,
+    setMatchStatus,
+    updateMatchNote,
+    toggleMatchValidated,
     setActiveRefMatchId,
     setRefTimerSeconds,
     togglePlayerPresence,
+    markAllPlayersPresent,
+    setActiveScreen,
     showToast,
   } = useTournament();
 
@@ -20,7 +28,7 @@ export function ArbitreScreen() {
       setRefTimerSeconds((prev) => {
         if (prev <= 1) {
           setRunning(false);
-          showToast('Fin de la mi-temps !');
+          showToast('Coup de sifflet final !');
           return 0;
         }
         return prev - 1;
@@ -43,126 +51,187 @@ export function ArbitreScreen() {
   return (
     <div className="flex flex-col gap-6">
       {/* Page Header */}
-      <section aria-label="Console Arbitre" className="flex flex-col gap-1">
+      <section aria-label="Console Arbitre" className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-label text-[11px] font-semibold bg-light-secondary text-light-on-secondary px-2 py-0.5 rounded-full">
-            Console Arbitre
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider bg-[#1E9E5A] text-[#0A0D12] px-2.5 py-0.5 clip-angle-60">
+            RÔLE ARBITRE · TERRAIN &amp; POINTAGE
           </span>
-          <span className="font-mono text-[13px] font-semibold text-light-on-surface-variant tabular-nums">
-            Salle B2 · 6 min
-          </span>
+          <button
+            type="button"
+            onClick={() => setActiveScreen('roles')}
+            className="font-mono text-xs text-[#9AA6B8] hover:text-[#E8B931]"
+          >
+            Portail des rôles →
+          </button>
         </div>
-        <h1 className="font-display text-[28px] leading-[34px] font-bold text-light-on-surface text-balance">
-          Arbitrage &amp; Pointage
+        <h1 className="font-athletic uppercase text-3xl md:text-4xl font-extrabold text-[#F4F6F9] leading-none">
+          Arbitrage live &amp; Pointage
         </h1>
       </section>
 
       {/* Live Match Timer & Score Control */}
       <section
         aria-label="Chrono et score du match"
-        className="bg-light-inverse-surface text-light-inverse-on-surface rounded-md p-4 border border-light-outline-variant shadow-sm flex flex-col gap-3"
+        className="bg-[#121720] text-[#F4F6F9] rounded-xl p-5 border border-[#E8B931]/40 shadow-xl flex flex-col gap-4"
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <select
             aria-label="Sélectionner le match arbitré"
             value={activeMatch.id}
             onChange={(e) => setActiveRefMatchId(e.target.value)}
-            className="bg-light-surface-container-lowest/10 border border-light-outline-variant/30 rounded px-2.5 py-1 font-label text-[12px] font-semibold text-light-inverse-primary focus:outline-none"
+            className="bg-[#0A0D12] border border-[#252E3D] rounded px-3 py-2 font-mono text-xs font-semibold text-[#E8B931] focus:border-[#E8B931] focus:outline-none"
           >
             {state.matches.map((m) => {
               const hp = state.players.find((p) => p.id === m.homePlayerId);
               const ap = state.players.find((p) => p.id === m.awayPlayerId);
               return (
-                <option key={m.id} value={m.id} className="text-light-on-surface">
-                  {m.group} · {hp?.shortName} vs {ap?.shortName}
+                <option key={m.id} value={m.id}>
+                  {m.group} · {hp?.shortName} vs {ap?.shortName} ({m.status})
                 </option>
               );
             })}
           </select>
-          <span className="font-mono text-[22px] leading-[28px] font-bold text-light-inverse-on-surface tabular-nums">
-            {minutes}:{seconds}
-          </span>
+
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-3xl font-extrabold text-[#F4F6F9] tabular-nums bg-[#0A0D12] border border-[#252E3D] px-3.5 py-1 rounded">
+              {minutes}:{seconds}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setMatchStatus(activeMatch.id, 'Terminé');
+                if (!activeMatch.validated) toggleMatchValidated(activeMatch.id);
+              }}
+              className="px-3 py-2 rounded bg-[#1E9E5A] text-[#0A0D12] font-label text-xs font-bold whitespace-nowrap"
+            >
+              Siffler &amp; Valider
+            </button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-3 items-center gap-2 bg-light-surface-container-lowest/10 border border-light-outline-variant/30 rounded p-3">
-          <div className="flex flex-col items-start gap-0.5">
-            <span className="font-label text-[14px] font-semibold text-light-inverse-on-surface">
-              {homePlayer?.shortName}
-            </span>
-            <span className="font-body text-[13px] font-medium text-light-inverse-primary">
-              {homeClub?.name ?? 'Club'}
-            </span>
+        {/* Scoreboard with full Home & Away controls */}
+        <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-4 bg-[#0A0D12] border border-[#252E3D] rounded-lg p-4">
+          <div className="flex items-center justify-between md:flex-col md:items-start gap-2">
+            <div className="flex items-center gap-2.5">
+              <FootballJerseyCrest clubId={homeClub?.id} size={40} />
+              <div className="flex flex-col">
+                <span className="font-athletic uppercase text-2xl font-extrabold text-white leading-none">
+                  {homePlayer?.shortName}
+                </span>
+                <span className="font-mono text-xs text-[#E8B931]">{homeClub?.name ?? 'Club'}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label={`Retirer un but à ${homePlayer?.shortName}`}
+                onClick={() => adjustMatchScore(activeMatch.id, 'H', -1)}
+                className="w-8 h-8 rounded bg-[#121720] border border-[#252E3D] font-mono text-base"
+              >
+                -
+              </button>
+              <button
+                type="button"
+                aria-label={`Ajouter un but à ${homePlayer?.shortName}`}
+                onClick={() => adjustMatchScore(activeMatch.id, 'H', 1)}
+                className="w-8 h-8 rounded bg-[#E8B931] text-[#0A0D12] font-mono font-bold text-base"
+              >
+                +
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center justify-center gap-1.5">
-            <button
-              type="button"
-              aria-label={`Retirer un but à ${homePlayer?.shortName}`}
-              onClick={() => adjustMatchScore(activeMatch.id, 'H', -1)}
-              className="w-7 h-7 rounded bg-light-surface-container-lowest/15 text-light-inverse-on-surface font-mono"
-            >
-              -
-            </button>
-            <span className="font-mono text-[18px] font-bold text-light-inverse-on-surface tabular-nums px-1">
+          <div className="flex flex-col items-center justify-center gap-1">
+            <span className="font-mono text-4xl font-extrabold text-[#E8B931] tabular-nums">
               {activeMatch.scoreH} - {activeMatch.scoreA}
             </span>
-            <button
-              type="button"
-              aria-label={`Ajouter un but à ${homePlayer?.shortName}`}
-              onClick={() => adjustMatchScore(activeMatch.id, 'H', 1)}
-              className="w-7 h-7 rounded bg-light-primary text-light-on-primary font-mono"
-            >
-              +
-            </button>
+            <span className="font-mono text-[11px] uppercase text-[#9AA6B8]">
+              {activeMatch.status} {activeMatch.validated ? '· Validé ✓' : ''}
+            </span>
           </div>
 
-          <div className="flex flex-col items-end gap-0.5 text-right">
-            <span className="font-label text-[14px] font-semibold text-light-inverse-on-surface">
-              {awayPlayer?.shortName}
-            </span>
-            <span className="font-body text-[13px] font-medium text-light-inverse-primary">
-              {awayClub?.name ?? 'Club'}
-            </span>
+          <div className="flex items-center justify-between md:flex-col md:items-end gap-2">
+            <div className="flex items-center gap-2.5 md:flex-row-reverse">
+              <FootballJerseyCrest clubId={awayClub?.id} size={40} />
+              <div className="flex flex-col md:items-end">
+                <span className="font-athletic uppercase text-2xl font-extrabold text-white leading-none">
+                  {awayPlayer?.shortName}
+                </span>
+                <span className="font-mono text-xs text-[#E8B931]">{awayClub?.name ?? 'Club'}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label={`Retirer un but à ${awayPlayer?.shortName}`}
+                onClick={() => adjustMatchScore(activeMatch.id, 'A', -1)}
+                className="w-8 h-8 rounded bg-[#121720] border border-[#252E3D] font-mono text-base"
+              >
+                -
+              </button>
+              <button
+                type="button"
+                aria-label={`Ajouter un but à ${awayPlayer?.shortName}`}
+                onClick={() => adjustMatchScore(activeMatch.id, 'A', 1)}
+                className="w-8 h-8 rounded bg-[#E8B931] text-[#0A0D12] font-mono font-bold text-base"
+              >
+                +
+              </button>
+            </div>
           </div>
+        </div>
+
+        {/* Referee Quick Note Tags */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {REF_TAGS.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              onClick={() =>
+                updateMatchNote(
+                  activeMatch.id,
+                  activeMatch.note ? `${activeMatch.note} · ${tag}` : tag,
+                )
+              }
+              className="px-2.5 py-1 rounded bg-[#0A0D12] border border-[#252E3D] hover:border-[#E8B931] font-mono text-[11px] text-[#C8D1DF]"
+            >
+              + {tag}
+            </button>
+          ))}
         </div>
 
         {/* Timer Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setRunning((r) => !r)}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 bg-light-primary text-light-on-primary px-3 py-2 rounded border border-light-primary transition-colors hover:bg-light-primary-container whitespace-nowrap"
+            onClick={() => {
+              if (!running && activeMatch.status === 'À venir') {
+                setMatchStatus(activeMatch.id, 'En direct');
+              }
+              setRunning((r) => !r);
+            }}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#E8B931] text-[#0A0D12] px-4 py-2.5 clip-angle-60 font-bold hover:bg-[#F5CA4C] transition-colors whitespace-nowrap"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               {running ? 'pause' : 'play_arrow'}
             </span>
-            <span className="font-label text-[14px] font-semibold">
-              {running ? 'Pause' : state.refTimerSeconds < 360 ? 'Reprendre' : 'Démarrer'}
+            <span className="font-label text-sm font-bold">
+              {running ? 'Pause chrono' : state.refTimerSeconds < 360 ? 'Reprendre' : 'Coup d’envoi (6:00)'}
             </span>
           </button>
 
           <button
             type="button"
-            onClick={() => adjustMatchScore(activeMatch.id, 'A', 1)}
-            className="inline-flex items-center justify-center gap-1 bg-light-surface-container-lowest text-light-on-surface px-3 py-2 rounded border border-light-outline-variant hover:bg-light-surface-container-low whitespace-nowrap"
-          >
-            <span className="font-label text-[14px] font-semibold">
-              +1 {awayPlayer?.shortName}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            aria-label="Réinitialiser le chrono"
             onClick={() => {
               setRunning(false);
               setRefTimerSeconds(360);
             }}
-            className="inline-flex items-center justify-center w-10 h-10 bg-light-surface-container-lowest text-light-on-surface rounded border border-light-outline-variant hover:bg-light-surface-container-low shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 bg-[#0A0D12] text-[#F4F6F9] px-3.5 py-2.5 rounded border border-[#252E3D] hover:border-[#E8B931] text-xs font-mono"
           >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
               restart_alt
             </span>
+            <span>6:00</span>
           </button>
         </div>
       </section>
@@ -170,18 +239,27 @@ export function ArbitreScreen() {
       {/* Resident Check-In List */}
       <section
         aria-label="Pointage des arrivées"
-        className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 shadow-sm flex flex-col gap-3"
+        className="bg-[#121720] border border-[#252E3D] rounded-xl p-5 flex flex-col gap-4"
       >
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-headline text-[18px] font-bold text-light-on-surface">
-            Pointage des joueurs
-          </h2>
-          <span className="font-mono text-[13px] font-semibold text-success tabular-nums">
-            {presentCount}/8 présents
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-col">
+            <h2 className="font-athletic uppercase text-2xl font-extrabold text-[#F4F6F9]">
+              Pointage des 8 résidents
+            </h2>
+            <span className="font-mono text-xs text-[#3EE089] tabular-nums">
+              {presentCount}/8 présents en Salle B2
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={markAllPlayersPresent}
+            className="px-3 py-1.5 rounded bg-[#0A0D12] border border-[#252E3D] hover:border-[#3EE089] font-mono text-xs text-[#F4F6F9]"
+          >
+            Tout pointer présent
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {state.players.map((p) => {
             const club = getPlayerClub(p.id);
             return (
@@ -189,28 +267,28 @@ export function ArbitreScreen() {
                 key={p.id}
                 type="button"
                 onClick={() => togglePlayerPresence(p.id)}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded border text-left transition-colors ${
+                className={`w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-lg border text-left transition-colors ${
                   p.present
-                    ? 'bg-light-surface-container-low border-light-outline-variant'
-                    : 'bg-light-surface-container-lowest border-dashed border-light-outline-variant'
+                    ? 'bg-[#0A0D12] border-[#1E9E5A]/45'
+                    : 'bg-[#0A0D12] border-dashed border-[#252E3D] hover:border-[#E8B931]'
                 }`}
               >
                 <div className="flex flex-col">
-                  <span className="font-label text-[14px] font-semibold text-light-on-surface">
+                  <span className="font-label text-sm font-semibold text-[#F4F6F9]">
                     {p.shortName} · Ch. {p.room}
                   </span>
-                  <span className="font-body text-[13px] font-medium text-light-on-surface-variant">
-                    {club?.name ?? 'Club libre'}
+                  <span className="font-mono text-[11px] text-[#9AA6B8]">
+                    {club?.name ?? 'Club libre'} · Poule {p.poule}
                   </span>
                 </div>
                 <span
-                  className={`font-label text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${
+                  className={`font-mono text-[11px] font-bold px-2.5 py-0.5 rounded shrink-0 ${
                     p.present
-                      ? 'bg-success-container text-on-success-container'
-                      : 'bg-light-surface-container text-light-on-surface-variant'
+                      ? 'bg-[#1E9E5A]/20 text-[#3EE089]'
+                      : 'bg-[#1A212E] text-[#9AA6B8]'
                   }`}
                 >
-                  {p.present ? 'Présent' : 'En attente'}
+                  {p.present ? 'Présent ✓' : 'En attente'}
                 </span>
               </button>
             );

@@ -1,4 +1,6 @@
 export type ScreenId =
+  | 'roles'
+  | 'espace-joueur'
   | 'arene'
   | 'equipes'
   | 'tirage'
@@ -13,8 +15,12 @@ export type ScreenId =
   | 'arbitre'
   | 'organisateur'
   | 'vendeur'
+  | 'admin'
   | 'console'
-  | 'tv';
+  | 'tv'
+  | 'sondage';
+
+export type RoleId = 'joueur' | 'organisateur' | 'arbitre' | 'vendeur' | 'admin' | 'spectateur';
 
 export type SelectionMode = 'unique' | 'free' | 'random' | 'balanced';
 
@@ -65,6 +71,7 @@ export interface TournamentMatch {
   note: string;
   scheduledTime: string;
   h2h: string;
+  consoleStation?: 'PS5 #1' | 'PS5 #2';
 }
 
 export interface BetCandidate {
@@ -109,8 +116,50 @@ export interface RedemptionTicket {
   delivered: boolean;
 }
 
+export interface OrganizerChecklistItem {
+  id: string;
+  label: string;
+  phase: 'Avant' | 'Pendant' | 'Après';
+  done: boolean;
+}
+
+export type ProposalCategory =
+  | 'Organisation & Horaires'
+  | 'Matériel & Consoles'
+  | 'Ambiance & TV'
+  | 'Format & Règles'
+  | 'Stand BDE & Snacks';
+
+export type ProposalStatus = 'À étudier' | 'Retenu Éd. #2' | 'Déjà en place';
+
+export interface SurveyResponse {
+  id: string;
+  author: string;
+  role: 'Joueur' | 'Spectateur' | 'Arbitre' | 'Organisateur' | 'Vendeur BDE';
+  rating: number;
+  preferredFormat: '8 joueurs · 2 poules' | '16 joueurs · 4 poules' | 'Tournoi 2v2 en duo' | 'Championnat semaine';
+  preferredSlot: 'Vendredi 20h30' | 'Samedi après-midi' | 'Jeudi soir BDE' | 'Dimanche 17h';
+  preferredHalfDuration: '4 min' | '5 min' | '6 min';
+  comment: string;
+  createdAt: string;
+}
+
+export interface ImprovementProposal {
+  id: string;
+  author: string;
+  role: SurveyResponse['role'];
+  category: ProposalCategory;
+  title: string;
+  details: string;
+  votes: number;
+  upvotedByMe?: boolean;
+  status: ProposalStatus;
+  createdAt: string;
+}
+
 export interface TournamentState {
   activePlayerId: string;
+  activeRole: RoleId;
   selectionMode: SelectionMode;
   clubsLocked: boolean;
   clubs: Club[];
@@ -134,4 +183,7 @@ export interface TournamentState {
   products: VendorProduct[];
   redemptions: RedemptionTicket[];
   tvAnnouncement: string | null;
+  organizerChecklist: OrganizerChecklistItem[];
+  surveyResponses: SurveyResponse[];
+  improvementProposals: ImprovementProposal[];
 }

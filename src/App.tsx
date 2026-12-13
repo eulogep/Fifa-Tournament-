@@ -8,6 +8,8 @@ import { TournamentProvider, useTournament } from './context/TournamentContext';
 import { AppShell } from './components/AppShell';
 import { CreativeResetStudio } from './components/creative-reset/CreativeResetStudio';
 import { AreneScreen } from './screens/AreneScreen';
+import { RolesHubScreen } from './screens/RolesHubScreen';
+import { EspaceJoueurScreen } from './screens/EspaceJoueurScreen';
 import { EquipesFifaScreen } from './screens/EquipesFifaScreen';
 import { TirageScreen } from './screens/TirageScreen';
 import { ScoresScreen } from './screens/ScoresScreen';
@@ -21,13 +23,19 @@ import { AfficheChampionScreen } from './screens/AfficheChampionScreen';
 import { ArbitreScreen } from './screens/ArbitreScreen';
 import { OrganisateurScreen } from './screens/OrganisateurScreen';
 import { VendeurBdeScreen } from './screens/VendeurBdeScreen';
+import { AdminScreen } from './screens/AdminScreen';
 import { ConsoleStaffScreen } from './screens/ConsoleStaffScreen';
 import { TvBroadcastScreen } from './screens/TvBroadcastScreen';
+import { SondageScreen } from './screens/SondageScreen';
 
 function ScreenRouter() {
   const { activeScreen } = useTournament();
 
   switch (activeScreen) {
+    case 'roles':
+      return <RolesHubScreen />;
+    case 'espace-joueur':
+      return <EspaceJoueurScreen />;
     case 'arene':
       return <AreneScreen />;
     case 'equipes':
@@ -56,10 +64,14 @@ function ScreenRouter() {
       return <OrganisateurScreen />;
     case 'vendeur':
       return <VendeurBdeScreen />;
+    case 'admin':
+      return <AdminScreen />;
     case 'console':
       return <ConsoleStaffScreen />;
     case 'tv':
       return <TvBroadcastScreen />;
+    case 'sondage':
+      return <SondageScreen />;
     default:
       return <AreneScreen />;
   }

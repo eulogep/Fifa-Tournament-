@@ -1,12 +1,17 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   Club,
+  ImprovementProposal,
+  ProposalCategory,
   ResidentPlayer,
+  RoleId,
   ScreenId,
   SelectionMode,
+  SurveyResponse,
   TournamentMatch,
   TournamentState,
 } from '../types/tournament';
+import { computeAutoWinners } from '../utils/tournamentOpsLogic';
 
 export const HERO_MATCHDAY_IMG = '/src/assets/images/hero_matchday_pitch_1797134184087.jpg';
 export const VAULT_CHEST_IMG = '/src/assets/images/vault_mystery_chest_1797134185252.jpg';
@@ -16,6 +21,7 @@ const CHANNEL_NAME = 'residence_cup_sync_v1';
 
 export const INITIAL_STATE: TournamentState = {
   activePlayerId: 'toi',
+  activeRole: 'joueur',
   selectionMode: 'unique',
   clubsLocked: false,
   clubs: [
@@ -218,6 +224,21 @@ export const INITIAL_STATE: TournamentState = {
       note: 'Choc des styles',
       scheduledTime: '22:00',
       h2h: 'Face-à-face : 2V - 1D pour Lucas',
+      consoleStation: 'PS5 #2',
+    },
+    {
+      id: 'fin',
+      group: 'Finale',
+      homePlayerId: 'toi',
+      awayPlayerId: 'lucas',
+      scoreH: 0,
+      scoreA: 0,
+      status: 'À venir',
+      validated: false,
+      note: 'Grande Finale · Récompense secrète',
+      scheduledTime: '22:15',
+      h2h: 'Affiche de clôture en Salle B2',
+      consoleStation: 'PS5 #1',
     },
   ],
   activeRefMatchId: 'm1',
@@ -289,6 +310,100 @@ export const INITIAL_STATE: TournamentState = {
     },
   ],
   tvAnnouncement: null,
+  organizerChecklist: [
+    { id: 'c1', label: 'Consoles PS5, manettes chargées & HDMI TV vérifiés', phase: 'Avant', done: true },
+    { id: 'c2', label: 'Pointage des 8 résidents à l’entrée de la Salle B2', phase: 'Avant', done: false },
+    { id: 'c3', label: 'Tirage au sort des poules diffusé sur l’écran TV', phase: 'Avant', done: true },
+    { id: 'c4', label: 'Tous les scores de poules annotés et validés', phase: 'Pendant', done: false },
+    { id: 'c5', label: 'Demi-finales & Grande Finale lancées dans le timing', phase: 'Pendant', done: false },
+    { id: 'c6', label: 'Coffre Mystère déverrouillé en direct après la finale', phase: 'Après', done: false },
+    { id: 'c7', label: 'Lien du sondage & pistes d’amélioration partagé sur WhatsApp', phase: 'Après', done: false },
+  ],
+  surveyResponses: [
+    {
+      id: 'sr1',
+      author: 'Inès_308',
+      role: 'Joueur',
+      rating: 5,
+      preferredFormat: '16 joueurs · 4 poules',
+      preferredSlot: 'Vendredi 20h30',
+      preferredHalfDuration: '5 min',
+      comment: 'Super ambiance dans le salon commun, le grand écran TV rend vraiment pro !',
+      createdAt: 'Ce soir · 22:25',
+    },
+    {
+      id: 'sr2',
+      author: 'Lucas_112',
+      role: 'Joueur',
+      rating: 5,
+      preferredFormat: 'Tournoi 2v2 en duo',
+      preferredSlot: 'Vendredi 20h30',
+      preferredHalfDuration: '6 min',
+      comment: 'Les cartes joueurs évolutives et le mode 0 € gratuit donnent envie de revenir.',
+      createdAt: 'Ce soir · 22:28',
+    },
+    {
+      id: 'sr3',
+      author: 'Chloé_104',
+      role: 'Spectateur',
+      rating: 4,
+      preferredFormat: '16 joueurs · 4 poules',
+      preferredSlot: 'Samedi après-midi',
+      preferredHalfDuration: '5 min',
+      comment: 'Un deuxième poste PS5 pour les poules éviterait l’attente entre deux matchs.',
+      createdAt: 'Ce soir · 22:31',
+    },
+  ],
+  improvementProposals: [
+    {
+      id: 'prop1',
+      author: 'Chloé_104',
+      role: 'Joueur',
+      category: 'Matériel & Consoles',
+      title: 'Prévoir une 2e PS5 + écran dédié pendant la phase de poules',
+      details: 'Permet de jouer Poule A et Poule B en parallèle et de finir 35 minutes plus tôt.',
+      votes: 7,
+      upvotedByMe: false,
+      status: 'Retenu Éd. #2',
+      createdAt: 'Ce soir',
+    },
+    {
+      id: 'prop2',
+      author: 'Lucas_112',
+      role: 'Joueur',
+      category: 'Format & Règles',
+      title: 'Ajouter un mini-tournoi consolante ou un mode 2v2 amical',
+      details: 'Les éliminés de poules peuvent continuer à jouer ensemble en attendant la finale.',
+      votes: 5,
+      upvotedByMe: false,
+      status: 'À étudier',
+      createdAt: 'Ce soir',
+    },
+    {
+      id: 'prop3',
+      author: 'Inès_308',
+      role: 'Joueur',
+      category: 'Ambiance & TV',
+      title: 'Micro commentateur étudiant pour les demi-finales et la finale',
+      details: 'Deux résidents au commentaire en direct dans la Salle B2 pour monter l’ambiance.',
+      votes: 4,
+      upvotedByMe: false,
+      status: 'À étudier',
+      createdAt: 'Ce soir',
+    },
+    {
+      id: 'prop4',
+      author: 'Mehdi_215',
+      role: 'Vendeur BDE',
+      category: 'Stand BDE & Snacks',
+      title: 'Précommande des snacks pendant le tirage pour éviter la file à la mi-temps',
+      details: 'Les joueurs réservent avec leurs points avant le coup d’envoi et récupèrent vite.',
+      votes: 3,
+      upvotedByMe: false,
+      status: 'Déjà en place',
+      createdAt: 'Ce soir',
+    },
+  ],
 };
 
 export interface StandingRow {
@@ -321,19 +436,32 @@ interface TournamentContextValue {
   drawAllPlayers: () => void;
   resetDraw: () => void;
   toggleSeparation: () => void;
+  // Role & Navigation
+  setActiveRole: (role: RoleId) => void;
   // Matches & Scores
   adjustMatchScore: (matchId: string, side: 'H' | 'A', delta: number, wrapMod?: number) => void;
+  setMatchStatus: (matchId: string, status: TournamentMatch['status']) => void;
+  setMatchConsole: (matchId: string, station: 'PS5 #1' | 'PS5 #2') => void;
   updateMatchNote: (matchId: string, note: string) => void;
   toggleMatchValidated: (matchId: string) => void;
+  validateAllFinishedMatches: () => void;
   setActiveRefMatchId: (matchId: string) => void;
   setRefTimerSeconds: React.Dispatch<React.SetStateAction<number>>;
   togglePlayerPresence: (playerId: string) => void;
+  markAllPlayersPresent: () => void;
   // Organisateur & Admin
   toggleClubsLocked: () => void;
   setPhase: (phase: TournamentState['phase']) => void;
   setPouleWinner: (poule: 'A' | 'B', label: string) => void;
   publishChampion: (name: string) => void;
+  applyAutoWinnersAndBracket: () => void;
   announceOnTV: (msg: string) => void;
+  clearTvAnnouncement: () => void;
+  toggleChecklistItem: (itemId: string) => void;
+  updatePlayerRoster: (
+    playerId: string,
+    patch: { shortName?: string; pseudo?: string; room?: string; poule?: 'A' | 'B' },
+  ) => void;
   // Vault
   revealClue: (clueId: number) => void;
   toggleVaultOpen: () => void;
@@ -349,6 +477,21 @@ interface TournamentContextValue {
   bumpProductStock: (productId: string, delta: number) => void;
   toggleProductActive: (productId: string) => void;
   markRedemptionDelivered: (redemptionId: string) => void;
+  // Survey & Improvement Proposals
+  submitSurveyFeedback: (input: {
+    author: string;
+    role: SurveyResponse['role'];
+    rating: number;
+    preferredFormat: SurveyResponse['preferredFormat'];
+    preferredSlot: SurveyResponse['preferredSlot'];
+    preferredHalfDuration: SurveyResponse['preferredHalfDuration'];
+    comment: string;
+    proposalCategory?: ProposalCategory;
+    proposalTitle?: string;
+    proposalDetails?: string;
+  }) => void;
+  upvoteProposal: (proposalId: string) => void;
+  cycleProposalStatus: (proposalId: string) => void;
   resetAllDemoData: () => void;
 }
 
@@ -370,9 +513,9 @@ export function TournamentProvider({ children }: { children: React.ReactNode }) 
   const [activeScreen, setActiveScreen] = useState<ScreenId>(() => {
     const hash = window.location.hash.replace('#', '') as ScreenId;
     const valid: ScreenId[] = [
-      'arene', 'equipes', 'tirage', 'scores', 'pass', 'coffre', 'paris',
+      'roles', 'espace-joueur', 'arene', 'equipes', 'tirage', 'scores', 'pass', 'coffre', 'paris',
       'boutique', 'carte-fc', 'battle', 'champion', 'arbitre', 'organisateur',
-      'vendeur', 'console', 'tv',
+      'vendeur', 'admin', 'console', 'tv', 'sondage',
     ];
     return valid.includes(hash) ? hash : 'arene';
   });
@@ -764,6 +907,139 @@ export function TournamentProvider({ children }: { children: React.ReactNode }) 
     [updateState, showToast],
   );
 
+  const setActiveRole = useCallback(
+    (role: RoleId) => {
+      updateState((prev) => ({ ...prev, activeRole: role }));
+    },
+    [updateState],
+  );
+
+  const setMatchStatus = useCallback(
+    (matchId: string, status: TournamentMatch['status']) => {
+      updateState((prev) => ({
+        ...prev,
+        matches: prev.matches.map((m) => (m.id === matchId ? { ...m, status } : m)),
+      }));
+      showToast(`Statut du match mis à jour : ${status}`);
+    },
+    [updateState, showToast],
+  );
+
+  const setMatchConsole = useCallback(
+    (matchId: string, station: 'PS5 #1' | 'PS5 #2') => {
+      updateState((prev) => ({
+        ...prev,
+        matches: prev.matches.map((m) => (m.id === matchId ? { ...m, consoleStation: station } : m)),
+      }));
+      showToast(`Match assigné au poste ${station}`);
+    },
+    [updateState, showToast],
+  );
+
+  const validateAllFinishedMatches = useCallback(() => {
+    let count = 0;
+    updateState((prev) => ({
+      ...prev,
+      matches: prev.matches.map((m) => {
+        if (m.status === 'Terminé' && !m.validated) {
+          count += 1;
+          return { ...m, validated: true };
+        }
+        return m;
+      }),
+    }));
+    showToast(count > 0 ? `${count} match(s) terminé(s) validé(s) !` : 'Tous les matchs terminés sont déjà validés');
+  }, [updateState, showToast]);
+
+  const markAllPlayersPresent = useCallback(() => {
+    updateState((prev) => ({
+      ...prev,
+      players: prev.players.map((p) => ({ ...p, present: true })),
+    }));
+    showToast('Les 8 résidents sont pointés présents !');
+  }, [updateState, showToast]);
+
+  const applyAutoWinnersAndBracket = useCallback(() => {
+    updateState((prev) => {
+      const auto = computeAutoWinners(prev.players, prev.clubs, prev.matches);
+      const updatedMatches = prev.matches.map((m) => {
+        if (m.id === 'df1' && auto.semiFinal1Pair) {
+          return { ...m, homePlayerId: auto.semiFinal1Pair[0], awayPlayerId: auto.semiFinal1Pair[1] };
+        }
+        if (m.id === 'df2' && auto.semiFinal2Pair) {
+          return { ...m, homePlayerId: auto.semiFinal2Pair[0], awayPlayerId: auto.semiFinal2Pair[1] };
+        }
+        if (m.id === 'fin' && auto.pouleAFirst && auto.pouleBFirst) {
+          const df1 = prev.matches.find((x) => x.id === 'df1');
+          const df2 = prev.matches.find((x) => x.id === 'df2');
+          const f1 =
+            df1 && df1.status === 'Terminé' && df1.scoreH !== df1.scoreA
+              ? df1.scoreH > df1.scoreA
+                ? df1.homePlayerId
+                : df1.awayPlayerId
+              : auto.pouleAFirst.player.id;
+          const f2 =
+            df2 && df2.status === 'Terminé' && df2.scoreH !== df2.scoreA
+              ? df2.scoreH > df2.scoreA
+                ? df2.homePlayerId
+                : df2.awayPlayerId
+              : auto.pouleBFirst.player.id;
+          return { ...m, homePlayerId: f1, awayPlayerId: f2 };
+        }
+        return m;
+      });
+      return {
+        ...prev,
+        pouleAWinner: auto.pouleAWinnerLabel,
+        pouleBWinner: auto.pouleBWinnerLabel,
+        grandChampion: auto.recommendedChampionLabel,
+        matches: updatedMatches,
+      };
+    });
+    showToast('Gagnants et tableau final calculés automatiquement !');
+  }, [updateState, showToast]);
+
+  const clearTvAnnouncement = useCallback(() => {
+    updateState((prev) => ({ ...prev, tvAnnouncement: null }));
+    showToast('Bandeau TV effacé');
+  }, [updateState, showToast]);
+
+  const toggleChecklistItem = useCallback(
+    (itemId: string) => {
+      updateState((prev) => ({
+        ...prev,
+        organizerChecklist: prev.organizerChecklist.map((item) =>
+          item.id === itemId ? { ...item, done: !item.done } : item,
+        ),
+      }));
+    },
+    [updateState],
+  );
+
+  const updatePlayerRoster = useCallback(
+    (
+      playerId: string,
+      patch: { shortName?: string; pseudo?: string; room?: string; poule?: 'A' | 'B' },
+    ) => {
+      updateState((prev) => ({
+        ...prev,
+        players: prev.players.map((p) =>
+          p.id === playerId
+            ? {
+                ...p,
+                shortName: patch.shortName !== undefined ? patch.shortName : p.shortName,
+                pseudo: patch.pseudo !== undefined ? patch.pseudo : p.pseudo,
+                room: patch.room !== undefined ? patch.room : p.room,
+                poule: patch.poule !== undefined ? patch.poule : p.poule,
+              }
+            : p,
+        ),
+      }));
+      showToast('Fiche résident mise à jour');
+    },
+    [updateState, showToast],
+  );
+
   const announceOnTV = useCallback(
     (msg: string) => {
       updateState((prev) => ({ ...prev, tvAnnouncement: msg }));
@@ -979,6 +1255,102 @@ export function TournamentProvider({ children }: { children: React.ReactNode }) 
     [updateState, showToast],
   );
 
+  const submitSurveyFeedback = useCallback(
+    (input: {
+      author: string;
+      role: SurveyResponse['role'];
+      rating: number;
+      preferredFormat: SurveyResponse['preferredFormat'];
+      preferredSlot: SurveyResponse['preferredSlot'];
+      preferredHalfDuration: SurveyResponse['preferredHalfDuration'];
+      comment: string;
+      proposalCategory?: ProposalCategory;
+      proposalTitle?: string;
+      proposalDetails?: string;
+    }) => {
+      const nowLabel = 'À l’instant';
+      const authorClean = input.author.trim() || 'Résident anonyme';
+      const newResponse: SurveyResponse = {
+        id: `sr_${Date.now()}`,
+        author: authorClean,
+        role: input.role,
+        rating: Math.max(1, Math.min(5, input.rating)),
+        preferredFormat: input.preferredFormat,
+        preferredSlot: input.preferredSlot,
+        preferredHalfDuration: input.preferredHalfDuration,
+        comment: input.comment.trim(),
+        createdAt: nowLabel,
+      };
+
+      const hasProposal = Boolean(input.proposalTitle && input.proposalTitle.trim().length > 0);
+      const newProposal: ImprovementProposal | null = hasProposal
+        ? {
+            id: `prop_${Date.now()}`,
+            author: authorClean,
+            role: input.role,
+            category: input.proposalCategory ?? 'Organisation & Horaires',
+            title: input.proposalTitle!.trim(),
+            details: input.proposalDetails?.trim() || 'Proposition soumise lors du bilan de fin de soirée.',
+            votes: 1,
+            upvotedByMe: true,
+            status: 'À étudier',
+            createdAt: nowLabel,
+          }
+        : null;
+
+      updateState((prev) => ({
+        ...prev,
+        surveyResponses: [newResponse, ...prev.surveyResponses],
+        improvementProposals: newProposal
+          ? [newProposal, ...prev.improvementProposals]
+          : prev.improvementProposals,
+      }));
+      showToast(
+        newProposal
+          ? 'Merci ! Avis et piste d’amélioration enregistrés'
+          : 'Merci ! Ton avis pour l’Édition #2 est enregistré',
+      );
+    },
+    [updateState, showToast],
+  );
+
+  const upvoteProposal = useCallback(
+    (proposalId: string) => {
+      updateState((prev) => ({
+        ...prev,
+        improvementProposals: prev.improvementProposals.map((p) => {
+          if (p.id !== proposalId) return p;
+          const nextUpvoted = !p.upvotedByMe;
+          return {
+            ...p,
+            upvotedByMe: nextUpvoted,
+            votes: Math.max(0, p.votes + (nextUpvoted ? 1 : -1)),
+          };
+        }),
+      }));
+    },
+    [updateState],
+  );
+
+  const cycleProposalStatus = useCallback(
+    (proposalId: string) => {
+      const order: ImprovementProposal['status'][] = ['À étudier', 'Retenu Éd. #2', 'Déjà en place'];
+      let nextLabel = '';
+      updateState((prev) => ({
+        ...prev,
+        improvementProposals: prev.improvementProposals.map((p) => {
+          if (p.id !== proposalId) return p;
+          const idx = order.indexOf(p.status);
+          const nextStatus = order[(idx + 1) % order.length];
+          nextLabel = nextStatus;
+          return { ...p, status: nextStatus };
+        }),
+      }));
+      if (nextLabel) showToast(`Statut de l’idée : ${nextLabel}`);
+    },
+    [updateState, showToast],
+  );
+
   const resetAllDemoData = useCallback(() => {
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -1010,17 +1382,26 @@ export function TournamentProvider({ children }: { children: React.ReactNode }) 
     drawAllPlayers,
     resetDraw,
     toggleSeparation,
+    setActiveRole,
     adjustMatchScore,
+    setMatchStatus,
+    setMatchConsole,
     updateMatchNote,
     toggleMatchValidated,
+    validateAllFinishedMatches,
     setActiveRefMatchId,
     setRefTimerSeconds,
     togglePlayerPresence,
+    markAllPlayersPresent,
     toggleClubsLocked,
     setPhase,
     setPouleWinner,
     publishChampion,
+    applyAutoWinnersAndBracket,
     announceOnTV,
+    clearTvAnnouncement,
+    toggleChecklistItem,
+    updatePlayerRoster,
     revealClue,
     toggleVaultOpen,
     placeWinnerBet,
@@ -1033,6 +1414,9 @@ export function TournamentProvider({ children }: { children: React.ReactNode }) 
     bumpProductStock,
     toggleProductActive,
     markRedemptionDelivered,
+    submitSurveyFeedback,
+    upvoteProposal,
+    cycleProposalStatus,
     resetAllDemoData,
   };
 

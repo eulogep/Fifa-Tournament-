@@ -15,6 +15,13 @@ interface NavGroup {
 
 export const NAV_GROUPS: NavGroup[] = [
   {
+    title: 'Rôles & Accès',
+    items: [
+      { id: 'roles', label: 'Portail des Rôles', icon: 'groups' },
+      { id: 'espace-joueur', label: 'Espace Joueur', icon: 'sports_esports' },
+    ],
+  },
+  {
     title: 'Tournoi',
     items: [
       { id: 'arene', label: 'Arène & Accueil', icon: 'sports_soccer' },
@@ -24,7 +31,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: 'Espace Joueur',
+    title: 'Expérience Joueur',
     items: [
       { id: 'pass', label: 'Billets & Pass QR', icon: 'qr_code_2' },
       { id: 'carte-fc', label: 'Carte Joueur FC', icon: 'badge' },
@@ -34,20 +41,22 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: 'Affiches & Souvenirs',
+    title: 'Staff & Diffusion',
     items: [
-      { id: 'battle', label: 'Battle Generator', icon: 'bolt' },
-      { id: 'champion', label: 'Affiche Champion', icon: 'workspace_premium' },
+      { id: 'organisateur', label: 'Espace Organisateur', icon: 'tune' },
+      { id: 'arbitre', label: 'Mode Arbitre', icon: 'timer' },
+      { id: 'vendeur', label: 'Espace Vendeur BDE', icon: 'point_of_sale' },
+      { id: 'admin', label: 'Espace Administrateur', icon: 'admin_panel_settings' },
+      { id: 'console', label: 'Console Multi-Rôles', icon: 'dashboard_customize' },
+      { id: 'tv', label: 'Écran TV Salle B2', icon: 'tv' },
     ],
   },
   {
-    title: 'Staff & Diffusion',
+    title: 'Souvenirs & Clôture',
     items: [
-      { id: 'arbitre', label: 'Mode Arbitre', icon: 'timer' },
-      { id: 'organisateur', label: 'Espace Organisateur', icon: 'tune' },
-      { id: 'vendeur', label: 'Espace Vendeur BDE', icon: 'point_of_sale' },
-      { id: 'console', label: 'Console Orga / Admin', icon: 'admin_panel_settings' },
-      { id: 'tv', label: 'Écran TV Salle B2', icon: 'tv' },
+      { id: 'battle', label: 'Battle Generator', icon: 'bolt' },
+      { id: 'champion', label: 'Affiche Champion', icon: 'workspace_premium' },
+      { id: 'sondage', label: 'Sondage & Idées', icon: 'rate_review' },
     ],
   },
 ];
@@ -320,6 +329,13 @@ export function AppShell({
           <div className="flex items-center gap-4 shrink-0">
             <button
               type="button"
+              onClick={() => setActiveScreen('roles')}
+              className="text-xs font-semibold text-[#9AA6B8] hover:text-[#E8B931] transition-colors whitespace-nowrap shrink-0"
+            >
+              Rôles
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveScreen('tv')}
               className="text-xs font-semibold text-[#9AA6B8] hover:text-[#F4F6F9] transition-colors whitespace-nowrap shrink-0"
             >
@@ -402,10 +418,10 @@ export function AppShell({
             <div className="flex items-center justify-between border-b border-[#252E3D] pb-3">
               <div className="flex flex-col">
                 <span className="font-athletic uppercase text-[22px] font-extrabold text-[#F4F6F9]">
-                  Tous les écrans (16)
+                  Tous les écrans (20)
                 </span>
                 <span className="font-mono text-[11px] text-[#9AA6B8]">
-                  TUNNEL 90&apos; · Joueur, créateur, staff &amp; TV
+                  TUNNEL 90&apos; · Rôles, staff, TV &amp; sondage
                 </span>
               </div>
               <button

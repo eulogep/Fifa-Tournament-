@@ -177,20 +177,33 @@ export function TvBroadcastScreen() {
               <span className="font-mono text-xs text-[#9AA6B8]">21:45 · 22:15</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="bg-[#161C27] border border-[#252E3D] rounded-lg p-3.5">
-                <p className="font-mono text-[11px] text-[#E8B931]">DEMI-FINALE 1 · 21:45</p>
-                <p className="font-athletic uppercase text-xl font-bold mt-1">Toi vs Mehdi</p>
-              </div>
-              <div className="bg-[#161C27] border border-[#252E3D] rounded-lg p-3.5">
-                <p className="font-mono text-[11px] text-[#E8B931]">DEMI-FINALE 2 · 22:00</p>
-                <p className="font-athletic uppercase text-xl font-bold mt-1">Lucas vs Inès</p>
-              </div>
-              <div className="bg-[#0A0D12] border border-[#E8B931]/50 rounded-lg p-3.5">
-                <p className="font-mono text-[11px] text-[#E8B931]">GRANDE FINALE · 22:15</p>
-                <p className="font-athletic uppercase text-xl font-bold mt-1">
-                  {state.phase === 'Finale' ? state.grandChampion : 'Vainqueur DF1 vs DF2'}
-                </p>
-              </div>
+              {(['df1', 'df2', 'fin'] as const).map((matchId) => {
+                const match = state.matches.find((m) => m.id === matchId);
+                const hp = state.players.find((p) => p.id === match?.homePlayerId);
+                const ap = state.players.find((p) => p.id === match?.awayPlayerId);
+                const isFinal = matchId === 'fin';
+                return (
+                  <div
+                    key={matchId}
+                    className={`rounded-lg p-3.5 border ${
+                      isFinal
+                        ? 'bg-[#0A0D12] border-[#E8B931]/50'
+                        : 'bg-[#161C27] border-[#252E3D]'
+                    }`}
+                  >
+                    <p className="font-mono text-[11px] text-[#E8B931]">
+                      {isFinal
+                        ? `GRANDE FINALE · ${match?.scheduledTime ?? '22:15'}`
+                        : `${match?.group.toUpperCase()} · ${match?.scheduledTime ?? ''}`}
+                    </p>
+                    <p className="font-athletic uppercase text-xl font-bold mt-1">
+                      {isFinal && state.phase === 'Finale'
+                        ? state.grandChampion
+                        : `${hp?.shortName ?? 'TBD'} vs ${ap?.shortName ?? 'TBD'}`}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </section>
         </div>
