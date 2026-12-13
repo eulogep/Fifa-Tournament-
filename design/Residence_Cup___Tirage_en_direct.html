@@ -1,0 +1,473 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Residence Cup — Tirage en direct</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c40c19cc903df3b1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#EA580C',
+        'success': '#0D7A4E',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#065F46',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#A73A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD651E',
+        'light-on-secondary-container': '#571A00',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6FAFD',
+        'light-on-background': '#171C1F',
+        'light-surface': '#F6FAFD',
+        'light-surface-dim': '#D6DBDD',
+        'light-surface-bright': '#F6FAFD',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F4F7',
+        'light-surface-container': '#EAEEF1',
+        'light-surface-container-high': '#E5E9EC',
+        'light-surface-container-highest': '#DFE3E6',
+        'light-on-surface': '#171C1F',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2C3134',
+        'light-inverse-on-surface': '#EDF1F4',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#FFB599',
+        'dark-on-secondary': '#5A1C00',
+        'dark-secondary-container': '#F66018',
+        'dark-on-secondary-container': '#320C00',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F1416',
+        'dark-on-background': '#DFE3E6',
+        'dark-surface': '#0F1416',
+        'dark-surface-dim': '#0F1416',
+        'dark-surface-bright': '#353A3C',
+        'dark-surface-container-lowest': '#0A0F11',
+        'dark-surface-container-low': '#171C1F',
+        'dark-surface-container': '#1B2023',
+        'dark-surface-container-high': '#262B2D',
+        'dark-surface-container-highest': '#313538',
+        'dark-on-surface': '#DFE3E6',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#DFE3E6',
+        'dark-inverse-on-surface': '#2C3134',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes revealPop {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-reveal {
+      animation: revealPop 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-reveal { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen max-w-md mx-auto bg-light-surface flex flex-col pb-24">
+
+    <!-- Sticky Top Header (Shell Parity) -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">emoji_events</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-tight">Residence Cup</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Édition #1 · Résidence Hub</span>
+        </div>
+      </div>
+
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Afficher mon Pass QR" onclick="showToast(&#39;Pass QR prêt — Salle B2&#39;)" class="inline-flex items-center justify-center w-10 h-10 bg-light-surface-container-lowest text-light-on-surface rounded border border-light-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span class="material-symbols-outlined text-title-md">qr_code_2</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-section">
+
+      <!-- Ceremony Title & Separation Toggle -->
+      <section aria-label="En-tête de la cérémonie" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-secondary text-light-on-secondary px-gutter-sm py-gutter-xs rounded-full">Cérémonie en direct</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">Salle B2</span>
+          </div>
+          <span id="draw-counter" data-design-text-token="mono-md" class="font-mono text-mono-md bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-xs rounded-full text-light-primary tabular-nums">2/8</span>
+        </div>
+
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-surface text-balance">
+          Tirage au sort des poules
+        </h1>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button id="separation-chip" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" onclick="toggleSeparation(this)" class="inline-flex items-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs rounded-full border border-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">diversity_3</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Séparation voisins : Oui</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Live Draw Stage -->
+      <section aria-label="Scène de révélation" class="bg-light-inverse-surface text-light-inverse-on-surface rounded-md p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span id="stage-status" data-design-text-token="label-sm" class="font-label text-label-sm text-light-inverse-primary">Dernier tirage</span>
+          <span id="stage-poule" data-design-text-token="mono-md" class="font-mono text-mono-md bg-light-primary text-light-on-primary px-gutter-sm py-gutter-xs rounded-full">Poule B</span>
+        </div>
+
+        <div id="stage-reveal" class="bg-light-surface-container-lowest/10 border border-light-outline-variant/30 rounded p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">sports_esports</span>
+            </div>
+            <div class="flex flex-col">
+              <span id="stage-player" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-inverse-on-surface">Lucas · Ch. 112</span>
+              <span id="stage-club" data-design-text-token="body-sm" class="font-body text-body-sm text-light-inverse-on-surface">Man. City · 5★</span>
+            </div>
+          </div>
+          <span id="stage-country" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-inverse-primary">ENG</span>
+        </div>
+
+        <!-- Ceremony Controls -->
+        <div class="flex items-center gap-gutter-sm">
+          <button id="btn-draw-next" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="drawNext()" class="flex-1 inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary px-gutter-md py-gutter-sm rounded border border-light-primary font-body transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-inverse-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">casino</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Tirer un joueur</span>
+          </button>
+
+          <button id="btn-draw-all" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="drawAll()" class="inline-flex items-center justify-center gap-gutter-xs bg-light-surface-container-lowest text-light-on-surface px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-body transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-inverse-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Tout tirer</span>
+          </button>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Réinitialiser le tirage" onclick="resetDraw()" class="inline-flex items-center justify-center w-10 h-10 bg-light-surface-container-lowest text-light-on-surface rounded border border-light-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-inverse-primary">
+            <span class="material-symbols-outlined text-title-md">restart_alt</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Poule A & Poule B Cards -->
+      <section aria-label="Composition des poules" class="grid grid-cols-1 gap-gutter-md">
+        <!-- Poule A -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-light-primary"></span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Poule A</h2>
+            </div>
+            <span id="poule-a-count" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">1/4</span>
+          </header>
+          <div id="poule-a-list" class="flex flex-col gap-gutter-sm"></div>
+        </article>
+
+        <!-- Poule B -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-light-secondary"></span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Poule B</h2>
+            </div>
+            <span id="poule-b-count" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">1/4</span>
+          </header>
+          <div id="poule-b-list" class="flex flex-col gap-gutter-sm"></div>
+        </article>
+      </section>
+
+      <!-- Phase Finale Bracket Preview -->
+      <section aria-label="Aperçu du tableau final" class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Tableau final</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Élimination directe</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm items-stretch">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Demi-finale 1</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">1er Poule A vs 2e Poule B</span>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Demi-finale 2</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">1er Poule B vs 2e Poule A</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lightweight Toast Feedback -->
+      <div id="toast-banner" hidden class="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 bg-light-inverse-surface text-light-inverse-on-surface px-gutter-lg py-gutter-sm rounded-full shadow-md flex items-center gap-gutter-sm max-w-xs w-max">
+        <span class="material-symbols-outlined text-title-md text-light-inverse-primary" aria-hidden="true">info</span>
+        <span id="toast-text" data-design-text-token="body-sm" class="font-body text-body-sm"></span>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Shell Parity) -->
+    <nav aria-label="Navigation principale" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-sm py-gutter-xs grid grid-cols-4 gap-gutter-xs">
+      <a href="../residence-cup-home/ResidenceCupHome.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports_soccer</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Arène</span>
+      </a>
+      <a href="#tirage" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-primary">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shuffle</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Tirage</span>
+      </a>
+      <a href="#pass" onclick="event.preventDefault(); showToast(&#39;Écran Pass Joueur QR disponible à la prochaine étape&#39;)" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_2</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Pass QR</span>
+      </a>
+      <a href="#coffre" onclick="event.preventDefault(); showToast(&#39;Écran Coffre Mystère disponible à la prochaine étape&#39;)" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Coffre</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    const poolRoster = [
+      { player: 'Toi · Ch. 204', club: 'Real Madrid', code: 'ESP', poule: 'A' },
+      { player: 'Lucas · Ch. 112', club: 'Man. City', code: 'ENG', poule: 'B' },
+      { player: 'Inès · Ch. 308', club: 'PSG', code: 'FRA', poule: 'A' },
+      { player: 'Mehdi · Ch. 215', club: 'FC Barcelone', code: 'ESP', poule: 'B' },
+      { player: 'Chloé · Ch. 104', club: 'Liverpool', code: 'ENG', poule: 'A' },
+      { player: 'Yanis · Ch. 319', club: 'Bayern Munich', code: 'GER', poule: 'B' },
+      { player: 'Sami · Ch. 209', club: 'Inter Milan', code: 'ITA', poule: 'A' },
+      { player: 'Léa · Ch. 118', club: 'Arsenal', code: 'ENG', poule: 'B' }
+    ];
+
+    let drawnCount = 2;
+    let separationEnabled = true;
+    let drawTimer = null;
+    let toastTimer = null;
+
+    function renderGroups() {
+      const drawn = poolRoster.slice(0, drawnCount);
+      const pouleA = drawn.filter(p => p.poule === 'A');
+      const pouleB = drawn.filter(p => p.poule === 'B');
+
+      renderPouleList('poule-a-list', pouleA);
+      renderPouleList('poule-b-list', pouleB);
+
+      document.getElementById('poule-a-count').textContent = pouleA.length + '/4';
+      document.getElementById('poule-b-count').textContent = pouleB.length + '/4';
+      document.getElementById('draw-counter').textContent = drawnCount + '/8';
+
+      const nextBtn = document.getElementById('btn-draw-next');
+      const allBtn = document.getElementById('btn-draw-all');
+      const isComplete = drawnCount >= poolRoster.length;
+      nextBtn.disabled = isComplete;
+      allBtn.disabled = isComplete;
+      nextBtn.classList.toggle('opacity-50', isComplete);
+      allBtn.classList.toggle('opacity-50', isComplete);
+    }
+
+    function renderPouleList(containerId, items) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const entry = items[i];
+        const row = document.createElement('div');
+        if (entry) {
+          row.className = 'animate-reveal flex items-center justify-between gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-md py-gutter-sm';
+          row.innerHTML =
+            '<div class="flex flex-col">' +
+              '<span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">' + entry.player + '</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">' + entry.club + '</span>' +
+            '</div>' +
+            '<span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary">' + entry.code + '</span>';
+        } else {
+          row.className = 'flex items-center justify-between gap-gutter-sm border border-dashed border-light-outline-variant rounded px-gutter-md py-gutter-sm';
+          row.innerHTML =
+            '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Place libre #' + (i + 1) + '</span>' +
+            '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">En attente</span>';
+        }
+        el.appendChild(row);
+      }
+    }
+
+    function updateStage(entry) {
+      const stageEl = document.getElementById('stage-reveal');
+      stageEl.classList.remove('animate-reveal');
+      void stageEl.offsetWidth;
+      stageEl.classList.add('animate-reveal');
+
+      if (!entry) {
+        document.getElementById('stage-status').textContent = 'En attente du coup d’envoi';
+        document.getElementById('stage-poule').textContent = 'Poule ?';
+        document.getElementById('stage-player').textContent = 'Prêt pour le tirage';
+        document.getElementById('stage-club').textContent = 'Appuie sur Tirer un joueur';
+        document.getElementById('stage-country').textContent = '--';
+        return;
+      }
+
+      document.getElementById('stage-status').textContent = 'Joueur tiré au sort';
+      document.getElementById('stage-poule').textContent = 'Poule ' + entry.poule;
+      document.getElementById('stage-player').textContent = entry.player;
+      document.getElementById('stage-club').textContent = entry.club;
+      document.getElementById('stage-country').textContent = entry.code;
+    }
+
+    function drawNext() {
+      if (drawnCount >= poolRoster.length) return;
+      const entry = poolRoster[drawnCount];
+      drawnCount += 1;
+      updateStage(entry);
+      renderGroups();
+      if (drawnCount === poolRoster.length) {
+        showToast('Tirage terminé ! Les deux poules sont prêtes.');
+      }
+    }
+
+    function drawAll() {
+      clearInterval(drawTimer);
+      drawTimer = setInterval(() => {
+        if (drawnCount >= poolRoster.length) {
+          clearInterval(drawTimer);
+          return;
+        }
+        drawNext();
+      }, 360);
+    }
+
+    function resetDraw() {
+      clearInterval(drawTimer);
+      drawnCount = 0;
+      updateStage(null);
+      renderGroups();
+      showToast('Tirage réinitialisé');
+    }
+
+    function toggleSeparation(btn) {
+      separationEnabled = !separationEnabled;
+      btn.setAttribute('aria-pressed', String(separationEnabled));
+      const label = btn.querySelector('span[data-design-text-token="label-sm"]');
+      if (separationEnabled) {
+        btn.className = 'inline-flex items-center gap-gutter-xs bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs rounded-full border border-light-primary transition-colors duration-state-change ease-state-change';
+        label.textContent = 'Séparation voisins : Oui';
+      } else {
+        btn.className = 'inline-flex items-center gap-gutter-xs bg-light-surface-container-lowest text-light-on-surface-variant px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant transition-colors duration-state-change ease-state-change';
+        label.textContent = 'Séparation voisins : Non';
+      }
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      banner.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.hidden = true;
+      }, 2600);
+    }
+
+    renderGroups();
+  </script>
+
+
+</body></html>

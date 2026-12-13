@@ -1,0 +1,6 @@
+{
+  "name": "Residence Cup",
+  "description": "Hub interactif de tournoi FIFA de la résidence : sélection d'équipes, tirage en direct, scores, pass QR, pronostics gratuits, boutique BDE, consoles staff et écran TV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

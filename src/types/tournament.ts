@@ -1,0 +1,137 @@
+export type ScreenId =
+  | 'arene'
+  | 'equipes'
+  | 'tirage'
+  | 'scores'
+  | 'pass'
+  | 'coffre'
+  | 'paris'
+  | 'boutique'
+  | 'carte-fc'
+  | 'battle'
+  | 'champion'
+  | 'arbitre'
+  | 'organisateur'
+  | 'vendeur'
+  | 'console'
+  | 'tv';
+
+export type SelectionMode = 'unique' | 'free' | 'random' | 'balanced';
+
+export interface Club {
+  id: string;
+  name: string;
+  shortName: string;
+  countryCode: string;
+  league: string;
+  stars: '5' | '4.5';
+  att: number;
+  mid: number;
+  def: number;
+  ownerId: string | null;
+}
+
+export interface ResidentPlayer {
+  id: string;
+  shortName: string;
+  pseudo: string;
+  room: string;
+  building: string;
+  present: boolean;
+  poule: 'A' | 'B';
+  ovr: number;
+  pos: 'ATT' | 'MIL' | 'DEF';
+  styleBadge: string;
+  stats: {
+    vit: number;
+    tir: number;
+    pas: number;
+    dri: number;
+    def: number;
+    phy: number;
+  };
+}
+
+export interface TournamentMatch {
+  id: string;
+  group: 'Poule A' | 'Poule B' | 'Demi-finale 1' | 'Demi-finale 2' | 'Finale';
+  poule?: 'A' | 'B';
+  homePlayerId: string;
+  awayPlayerId: string;
+  scoreH: number;
+  scoreA: number;
+  status: 'À venir' | 'En direct' | 'Terminé';
+  validated: boolean;
+  note: string;
+  scheduledTime: string;
+  h2h: string;
+}
+
+export interface BetCandidate {
+  playerId: string;
+  odds: string;
+  staked: number;
+}
+
+export interface ChallengeItem {
+  id: string;
+  title: string;
+  description: string;
+  rewardPts: number;
+  completed: boolean;
+}
+
+export interface VaultClue {
+  id: number;
+  title: string;
+  copy: string;
+  unlocked: boolean;
+}
+
+export interface VendorProduct {
+  id: string;
+  title: string;
+  sub: string;
+  eur: number;
+  pts: number;
+  stock: number;
+  icon: string;
+  active: boolean;
+  claimedCount: number;
+}
+
+export interface RedemptionTicket {
+  id: string;
+  code: string;
+  title: string;
+  buyerLabel: string;
+  pts: number;
+  delivered: boolean;
+}
+
+export interface TournamentState {
+  activePlayerId: string;
+  selectionMode: SelectionMode;
+  clubsLocked: boolean;
+  clubs: Club[];
+  players: ResidentPlayer[];
+  drawnCount: number;
+  separationEnabled: boolean;
+  matches: TournamentMatch[];
+  activeRefMatchId: string;
+  refTimerSeconds: number;
+  phase: 'Poules' | 'Demies' | 'Finale';
+  pouleAWinner: string;
+  pouleBWinner: string;
+  grandChampion: string;
+  pointsWallet: number;
+  voucherEur: number;
+  matchProno: 'Chloé' | 'Nul' | 'Sami' | null;
+  betCandidates: BetCandidate[];
+  challenges: ChallengeItem[];
+  vaultOpen: boolean;
+  vaultClues: VaultClue[];
+  products: VendorProduct[];
+  redemptions: RedemptionTicket[];
+  tvAnnouncement: string | null;
+}
